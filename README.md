@@ -75,12 +75,12 @@ Al prender, busca un DS3231, un DS1307 o un PCF8563 en el bus I2C (SDA 21, SCL 2
 | Backup | ATS25 Ultra real y emulador | Sí |
 | Carga de firmware | Emulador | Sí |
 | Restauración del backup | Emulador | Sí |
-| Pantallas y menús | Simulador, con miles de toques al azar | Se ven bien. Las correcciones de la 0.4 a la 0.8.1 están en prueba |
+| Pantallas y menús | Simulador, con miles de toques al azar | Sí |
 | Arranque de HamOS 25 | Emulador de ESP32 | Sí |
-| Pantalla en vivo, captura y video | Firmware en el emulador, y web con una radio simulada | Captura sí, en la 0.8.1 |
+| Pantalla en vivo, captura y video | Firmware en el emulador, y web con una radio simulada | Sí |
 | Conservar ajustes al cambiar de versión | Emulador, de la 0.3.1 a la 0.4 | Sí |
 | Hora por internet | Solo compilado | Sí |
-| Conexión a una red Wi-Fi | Solo compilado | Sí, en la 0.3.1 |
+| Conexión a una red Wi-Fi | Solo compilado | Sí |
 | Manejo del Si4732 y del mezclador | Chip simulado | Recibe en 40 y 20 metros. El mezclador, **no** |
 | Decodificadores de CW, RTTY y Feld Hell | Señales generadas | CW y RTTY sí, en la 0.8.1. Hell, Sí |
 | FT8 | 69 grabaciones reales de ft8_lib: 991 mensajes, contra 1048 de esa biblioteca. En ellas se probó también sin saber la hora | Sí, en la 0.8.1 |
