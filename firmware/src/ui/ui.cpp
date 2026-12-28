@@ -1,5 +1,6 @@
 #include "ui.h"
 #include <math.h>
+#include <algorithm>
 #include <initializer_list>
 #include <stdio.h>
 #include <stdlib.h>
@@ -89,7 +90,7 @@ void Ui::keep() {
   host_.save("state", &s, sizeof s);
 }
 
-void Ui::apply() { radio_.tune(v().hz, v().mode, v().filter); }
+void Ui::apply() { shiftFall(); radio_.tune(v().hz, v().mode, v().filter); }
 
 void Ui::apply(Cfg c) {   // un ajuste empieza a valer
   switch (c) {
@@ -132,7 +133,9 @@ void Ui::reset() {   // cambió la banda o el modo: el dibujo anterior ya no val
   memset(bspec_, 0, sizeof bspec_);
   memset(bpeak_, 0, sizeof bpeak_);
   memset(bfall_, 0, sizeof bfall_);
-  center_ = v().hz;
+  center_ = fallHz_ = v().hz;
+  fallRest_ = 0;
+  floor_ = -1;
   sweeping_ = swept_ = false;
   si_ = 0;
   shown_[0] = 0;
@@ -265,7 +268,9 @@ void Ui::sweep() {
   bspec_[si_] = l;
   int p = bpeak_[si_] * 245 / 256;
   bpeak_[si_] = l > p ? l : p;
-  if (++si_ >= points()) {
+  si_++;
+  sweepRange();
+  if (si_ >= points()) {
     si_ = 0;
     swept_ = true;
     sweptAt_ = now_;
@@ -273,6 +278,53 @@ void Ui::sweep() {
     memcpy(bfall_[bhead_], bspec_, BCOLS);
   }
   radio_.sweepAsk(center_ - span() + (int64_t)2 * span() * si_ / points(), now_);
+}
+
+// Con mucho ruido todos los puntos miden parecido: se dibuja desde el ruido de fondo y no desde cero.
+void Ui::sweepRange() {
+  uint8_t s[BCOLS];
+  int n = swept_ ? points() : si_;
+  if (n < 5) return;
+  memcpy(s, bspec_, n);
+  std::sort(s, s + n);
+  sweepLo_ = s[n / 4] - 10;
+  sweepHi_ = s[n - 1] > sweepLo_ + 60 ? s[n - 1] : sweepLo_ + 60;   // unos 20 dB como mínimo, para no agrandar el ruido
+}
+
+void Ui::autoLevel() {
+  float kHz = audioKHz(v().mode), cut = v().mode == FM ? kHz : atof(FILTERS[v().mode][v().filter]);
+  int a = COLS * .3f / kHz, b = COLS * (cut < kHz ? cut : kHz) / kHz;
+  if (b - a < 8) return;
+  uint8_t s[COLS];
+  memcpy(s, spec_ + a, b - a);
+  std::nth_element(s, s + (b - a) / 2, s + (b - a));
+  float m = s[(b - a) / 2];
+  floor_ = floor_ < 0 ? m : floor_ + (m - floor_) * (m < floor_ ? .1f : .02f);   // baja rápido y sube despacio: la voz no lo arrastra
+  if (floor_ <= 45) return;
+  for (int i = 0; i < COLS; i++) { int x = (spec_[i] - floor_ + 45) * 1.2f; spec_[i] = x < 0 ? 0 : x > 255 ? 255 : x; }
+}
+
+// En banda lateral y CW el tono de una señal cambia lo mismo que la frecuencia: lo ya dibujado se corre para que siga alineado.
+void Ui::shiftFall() {
+  int32_t d = v().hz - fallHz_;
+  fallHz_ = v().hz;
+  int side = v().mode == USB || v().mode == CW ? -1 : v().mode == LSB ? 1 : 0;
+  if (!d || !side) return;
+  int32_t w = audioKHz(v().mode) * 1000;
+  if (labs(d) >= w) { memset(fall_, 0, sizeof fall_); fallRest_ = 0; }
+  else {
+    int32_t t = d * side * COLS + fallRest_;             // el resto se guarda: pasos chicos también terminan corriéndola
+    int n = t / w, k = abs(n);
+    fallRest_ = t - n * w;
+    if (!n) return;
+    if (k > COLS) k = COLS;
+    for (auto& row : fall_) {
+      if (n > 0) { memmove(row + k, row, COLS - k); memset(row, 0, k); }
+      else { memmove(row, row + k, COLS - k); memset(row + COLS - k, 0, k); }
+    }
+  }
+  liveFallOk_ = false;
+  frame_++;
 }
 
 void Ui::sample() {
@@ -295,6 +347,7 @@ void Ui::sample() {
   if (pop_ == NONE && panel_ == SCOPE) radio_.wave(now_, wave_, COLS);
   if (pop_ == P_DEC || panel_ == AUDIO) {
     radio_.spectrum(now_, spec_, COLS);
+    autoLevel();
     head_ = (head_ + ROWS - 1) % ROWS;
     falls_++;
     for (int i = 0; i < COLS; i++) fall_[head_][i] = spec_[i] > 204 ? 255 : spec_[i] * 5 / 4;
@@ -401,7 +454,7 @@ uint32_t Ui::key(const Region& g) {
     case K_METER: { int n = big_ ? 34 : 60; h(level_ * n / 255)((int)held_ * n / 255)(sql_); break; }
     case K_TITLE: if (panel_ == NEEDLE) h(st_.rssi); h(sweeping_)(swept_ ? (now_ - sweptAt_) / 1000 : 9999)(v().mode)(label_)(scan_ != S_OFF); break;
     case K_SPEC: pop_ == P_DEC || panel_ == AUDIO ? h(frame_) : h(si_)(center_)(v().hz)(sweeping_)(spanI_); break;
-    case K_FALL: h(cfg_[C_PALETTE]); panel_ == AUDIO ? h(frame_) : h(bhead_)(center_)(v().hz)(spanI_); break;
+    case K_FALL: h(cfg_[C_PALETTE]); panel_ == AUDIO ? h(frame_) : h(bhead_)(center_)(v().hz)(spanI_)(swept_ || sweeping_)(swept_ ? sweepLo_ * 256 + sweepHi_ : 0); break;
     case K_AXIS: h(v().mode)(spanI_)(v().hz != center_); break;
     case K_WAVE: h(frame_); break;
     case K_SPLASH:
@@ -556,8 +609,8 @@ void Ui::drawSpectrum(const Rect& r) {
   bool a = panel_ == AUDIO || pop_ == P_DEC;
   int n = a ? COLS : points();
   for (int i = 0; i < n; i++) {
-    int x = X + i * w / n, e = X + (i + 1) * w / n - (n < COLS), v = (a ? spec_ : bspec_)[i] * r.h / 255;
-    if (!a) { int p = bpeak_[i] * r.h / 255; cv.fill(x, r.y + r.h - p, e - x, p, rgb(0x1f4f78)); }
+    int x = X + i * w / n, e = X + (i + 1) * w / n - (n < COLS), v = (a ? spec_[i] : bspec_[i] ? sweepShade(bspec_[i]) : 0) * r.h / 255;
+    if (!a) { int p = (bpeak_[i] ? sweepShade(bpeak_[i]) : 0) * r.h / 255; cv.fill(x, r.y + r.h - p, e - x, p, rgb(0x1f4f78)); }
     cv.fill(x, r.y + r.h - v, e - x, v, rgb(0xb9c9cf));
   }
   if (!a && sweeping_) cv.fill(X + w * si_ / n, r.y, 2, r.h, WHITE);
@@ -575,7 +628,7 @@ void Ui::drawFall() {
       for (int i = 0; i < COLS; i++, p += 2) p[0] = p[1] = pal_[d[i]];
     } else {
       const uint8_t* d = bfall_[(bhead_ + k) % BROWS];
-      for (int x = 0; x < 460; x++) p[x] = pal_[d[x * n / 460]];
+      for (int x = 0; x < 460; x++) { uint8_t l = d[x * n / 460]; p[x] = pal_[l ? sweepShade(l) : 0]; }
     }
   }
 }
@@ -727,7 +780,9 @@ void Ui::draw(const Region& g) {
       break;
     }
   }
-  if (panel_ == BAND && pop_ == NONE && (g.kind == K_SPEC || g.kind == K_FALL)) {   // dónde está sintonizada la radio
+  bool blank = g.kind == K_FALL && panel_ == BAND && !swept_ && !sweeping_;
+  if (blank) cv.text(R16, tr(T_SWEEP_HINT), 240, r.y + r.h / 2, SOFT, CENTER, 440);
+  if (panel_ == BAND && pop_ == NONE && !blank && (g.kind == K_SPEC || g.kind == K_FALL)) {   // dónde está sintonizada la radio
     int32_t o = v().hz - center_;
     if (abs(o) <= span()) {
       int m = 240 + (int)((int64_t)230 * o / span());

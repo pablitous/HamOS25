@@ -119,8 +119,8 @@ void AdcAudio::spectrum(uint8_t* out, int n, int topKHz) {
   float bin = meter_.rate() / k / 512, most = 0;
   for (int i = 0; i < n; i++) {
     float f = (i + 0.5f) * topKHz * 1000 / n / bin;
-    int a = (int)f;
-    if (a > 254) a = 254;
+    if (f > 255) f = 255;                              // la última columna caía fuera de lo medido y salía cualquier valor
+    int a = f < 254 ? (int)f : 254;
     float m0 = re_[a] * re_[a] + im_[a] * im_[a], m1 = re_[a + 1] * re_[a + 1] + im_[a + 1] * im_[a + 1];
     float db = 10 * log10f(m0 + (m1 - m0) * (f - a) + 1);
     if (db > most) most = db;

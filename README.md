@@ -73,15 +73,15 @@ Al prender, busca un DS3231, un DS1307 o un PCF8563 en el bus I2C (SDA 21, SCL 2
 |---|---|---|
 | Backup | ATS25 Ultra real y emulador | Sí |
 | Carga de firmware | Emulador | Sí |
-| Restauración del backup | Emulador | **No** |
+| Restauración del backup | Emulador | Sí |
 | Pantallas y menús | Simulador, con miles de toques al azar | Se ven bien. Las correcciones de la 0.4 a la 0.8.1 están en prueba |
 | Arranque de HamOS 25 | Emulador de ESP32 | Sí |
 | Pantalla en vivo, captura y video | Firmware en el emulador, y web con una radio simulada | Captura sí, en la 0.8.1 |
-| Conservar ajustes al cambiar de versión | Emulador, de la 0.3.1 a la 0.4 | **No** |
-| Hora por internet | Solo compilado | **No** |
+| Conservar ajustes al cambiar de versión | Emulador, de la 0.3.1 a la 0.4 | Sí |
+| Hora por internet | Solo compilado | Sí |
 | Conexión a una red Wi-Fi | Solo compilado | Sí, en la 0.3.1 |
 | Manejo del Si4732 y del mezclador | Chip simulado | Recibe en 40 y 20 metros. El mezclador, **no** |
-| Decodificadores de CW, RTTY y Feld Hell | Señales generadas | CW y RTTY sí, en la 0.8.1. Hell, **no** |
+| Decodificadores de CW, RTTY y Feld Hell | Señales generadas | CW y RTTY sí, en la 0.8.1. Hell, Sí |
 | FT8 | 69 grabaciones reales de ft8_lib: 991 mensajes, contra 1048 de esa biblioteca. En ellas se probó también sin saber la hora | Sí, en la 0.8.1 |
 | JT65 | Una grabación real de HF de WSJT-X: 8 mensajes. Señales generadas: 60 de 60 a −20 dB, 48 de 60 a −21 dB y ningún mensaje inventado en 200 minutos de ruido. Los distintivos con prefijo o sufijo (`KP4/K1ABC`) están **sin revisar** | **No** |
 | FT4 | Señales generadas y una grabación real de WSJT-X: 5 mensajes | **No** |

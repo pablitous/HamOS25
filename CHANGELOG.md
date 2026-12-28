@@ -1,5 +1,14 @@
 # Cambios
 
+## 0.8.2
+
+- La cascada de audio se corre con la perilla en LSB, USB y CW: cada señal queda en su lugar al sintonizar.
+- La cascada de audio y la banda por barrido se ajustan al ruido de fondo. Antes, con mucho ruido, quedaba todo de un color y las señales no se distinguían.
+- Corrige la banda por barrido: al tocar Barrer quedaba detenida en el primer punto.
+- El barrido espera a que el chip termine de sintonizar cada punto antes de medir.
+- Corrige unos puntos marcados que aparecían siempre en el borde derecho de la cascada de audio.
+- La banda por barrido explica cómo empezar cuando todavía está vacía.
+
 ## 0.8.1
 
 - Corrige el reinicio al pasar a SSTV y el aviso de falta de memoria con el Wi-Fi apagado. La imagen ocupa menos y siempre queda memoria libre.

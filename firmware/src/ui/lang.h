@@ -13,6 +13,7 @@ constexpr const char* LANG_NAMES[LANG_COUNT] = {"Español", "English"};
   X(SHRINK, "Reducir", "Shrink")                                                      \
   X(SWEEPING, "Barriendo, sin audio", "Sweeping, no audio")                           \
   X(NOT_SWEPT, "Sin barrer", "Not swept yet")                                         \
+  X(SWEEP_HINT, "Tocá Barrer para ver las señales de alrededor", "Tap Sweep to see nearby signals") \
   X(AGO, "Hace %d s", "%d s ago")                                                     \
   X(SPAN_AUDIO, "0 a %d kHz", "0 to %d kHz")                                          \
   X(PER_DIV, "3 ms por división", "3 ms per division")                                \

@@ -29,8 +29,17 @@ void SimRadio::spectrum(uint32_t now, uint8_t* out, int n) {
   bool shut = s_ < sql_ / 60.f;
   float a[5];
   for (int i = 0; i < 5; i++) a[i] = .5f + .5f * sinf(now / 170.f + i * 2.1f);
+  bool side = mode_ == USB || mode_ == LSB || mode_ == CW;
   for (int i = 0; i < n; i++) {
     float k = i * top / n, v;
+    if (side && k <= cut && !shut) {                     // tonos fijos en la banda: al sintonizar se corren
+      float rf = (hz_ + (mode_ == LSB ? -k : k) * 1000) / 900.f;
+      int c = (int)floorf(rf);
+      float d = (rf - c - .5f) * 900 / 45;
+      v = .05f + noise() * .12f + (place(c + 77777) > .6f ? expf(-d * d) * (.4f + .5f * place(c)) : 0);
+      out[i] = v >= 1 ? 255 : v * 255;
+      continue;
+    }
     if (k > cut) v = .02f + noise() * .03f;
     else {
       int j = k / part;

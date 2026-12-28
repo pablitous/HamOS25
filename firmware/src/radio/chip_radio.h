@@ -24,7 +24,7 @@ class ChipRadio : public Radio {
   uint8_t level(uint32_t) override { return level_; }
   void spectrum(uint32_t, uint8_t* o, int n) override { audio_.spectrum(o, n, audioKHz(want_.mode)); }
   void wave(uint32_t, int8_t* o, int n) override { audio_.wave(o, n); }
-  void sweepAsk(int32_t hz, uint32_t) override { L l(mx_); askHz_ = hz; asks_++; sweepDone_ = false; }
+  void sweepAsk(int32_t hz, uint32_t) override { L l(mx_); askHz_ = hz; askTunes_ = want_.tunes; asks_++; sweepDone_ = false; }
   bool sweepReady(uint32_t, uint8_t& l) override { if (!sweepDone_) return false; l = sweepLevel_; return true; }
   void status(RadioStatus& s) override { L l(mx_); s = pub_; }
   void decoding(Decode d) override { L l(mx_); want_.dec = d; }
@@ -59,7 +59,7 @@ class ChipRadio : public Radio {
   volatile uint8_t level_ = 0, sweepLevel_ = 0;
   int32_t askHz_ = 0, chipK_ = 0, bfo_ = 99999, ifK_ = 0;
   int64_t lo_ = 0;
-  uint32_t asks_ = 0, served_ = 0, sweptAt_ = 0, triedAt_ = 0, measuredAt_ = 0, rdsAt_ = 0;
+  uint32_t asks_ = 0, askTunes_ = 0, served_ = 0, sweptAt_ = 0, triedAt_ = 0, measuredAt_ = 0, rdsAt_ = 0;
   char psNew_[9] = "", rt_[65] = "";
   int rtAb_ = -1;
 };

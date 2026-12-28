@@ -11,7 +11,7 @@
 #include "settings.h"
 
 #define APP_NAME "HamOS 25"
-#define APP_VERSION "0.8.1"
+#define APP_VERSION "0.8.2"
 #ifndef APP_URL
 #define APP_URL ""                       // dirección del proyecto en la pantalla de inicio: la pone GitHub al compilar
 #endif
@@ -146,6 +146,13 @@ class Ui : TextSink, FtxSink {
   int32_t span();                        // Hz a cada lado en el barrido
   void sample();
   void sweep();
+  void autoLevel();                      // el ruido de fondo queda abajo y las señales se destacan
+  void shiftFall();                      // corre la cascada de audio lo que se movió la perilla
+  void sweepRange();
+  uint8_t sweepShade(uint8_t l) const { int s = (l - sweepLo_) * 255 / (sweepHi_ - sweepLo_); return s < 0 ? 0 : s > 255 ? 255 : s; }
+  int sweepLo_ = 0, sweepHi_ = 255;      // lo que ocupa todo el alto en la banda por barrido
+  float floor_ = -1;                     // ruido de fondo del audio, de 0 a 255
+  int32_t fallHz_ = 0, fallRest_ = 0;
   void palette();
 
   void layout();

@@ -116,7 +116,7 @@ void ChipRadio::setFrequency(const Want& w, int32_t hz, bool probe) {
   if (k != chipK_ || probe) {
     chip_.tune(w.mode == FM ? k / 10 : k, w.cfg.antCap ? w.cfg.antCap : !mix && w.mode != FM && k > 1800 ? 1 : 0, side);
     chipK_ = k;
-    waitTuned(probe ? 60 : 100);
+    waitTuned(100);   // sin esperar que termine, mediría la frecuencia anterior
   } else if (mix) bus_.wait(5);
   if (ssb && bfo != bfo_) { chip_.property(0x0100, (uint16_t)(int16_t)-bfo); bfo_ = bfo; }
   pub_.chipHz = k * 1000;
@@ -194,8 +194,8 @@ void ChipRadio::work() {
   }
   Want w;
   int32_t ask;
-  uint32_t asks;
-  { L l(mx_); w = want_; ask = askHz_; asks = asks_; }
+  uint32_t asks, askTunes;
+  { L l(mx_); w = want_; ask = askHz_; asks = asks_; askTunes = askTunes_; }
 
   if (asks != served_ && w.tunes == have_.tunes) {       // un punto del barrido, en silencio
     served_ = asks;
@@ -214,7 +214,7 @@ void ChipRadio::work() {
     if (sweeping_ && w.tunes == have_.tunes && now - sweptAt_ < 400) return;   // esperando el próximo punto
     if (sweeping_) { sweeping_ = false; chipK_ = 0; have_.tunes = w.tunes - 1; }
     if (w.tunes != have_.tunes || w.configs != have_.configs) {
-      served_ = asks;
+      if (askTunes != w.tunes) served_ = asks;           // un punto pedido antes de esta sintonía ya no sirve; uno posterior espera su turno
       bool fresh = w.mode != have_.mode || have_.configs == ~0u;
       Power before = power_;
       if (!powerFor(w)) { started_ = false; return; }

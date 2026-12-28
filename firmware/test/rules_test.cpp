@@ -151,6 +151,15 @@ int main(int argc, char** argv) {
   run(20000); shot("jt65"); check(hz() == 10138000 && secs < 200, "JT65 recibe mensajes sin saber la hora");
   ui->turn(1); run(100); close();   // la pantalla se había apagado
 
+  // La cascada de audio se corre con la perilla, para que una señal quede en la misma columna.
+  home(); tap(50, 300); tap(180, 85); ui->turn(1); run(4000); shot("cascada_antes");
+  { auto row = [&] { std::vector<int> p(460); for (int x = 0; x < 460; x++) for (int y = 215; y < 250; y++) { uint16_t c = lcd.p[y * 480 + 10 + x]; p[x] += (c >> 5 & 63) + (c >> 11) * 2; } return p; };
+    auto a = row(); int32_t was = hz(); ui->turn(1); run(60); int moved = hz() - was; auto b = row(); shot("cascada_despues");
+    int best = 0; double least = 1e18;
+    for (int k = -200; k <= 200; k++) { double e = 0; int n = 0; for (int x = 0; x < 460; x++) if (x + k >= 0 && x + k < 460) { double q = a[x] - b[x + k]; e += q * q; n++; } if (e / n < least) least = e / n, best = k; }
+    printf("    la perilla movio %d Hz y la cascada %d puntos\n", moved, best);
+    check(moved && abs(best - moved * 460 / 4000) <= 4, "la cascada de audio se corre con la perilla"); }
+
   // Cada banda vuelve a su modo: 40 m en LSB aunque se haya usado en USB.
   home(); tap(50, 300); tap(180, 85); bool lsb = ui->mode() == LSB;
   ui->remoteMode(USB); run(100); int32_t was = hz();
