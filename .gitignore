@@ -1,6 +1,7 @@
 # Privado: el backup puede tener la activación y las claves de Wi-Fi. No subir nunca.
 backup/
 capturas/
+screenshots/
 *_backup_*
 
 # Las versiones compiladas las publica GitHub

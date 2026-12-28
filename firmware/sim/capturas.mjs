@@ -1,4 +1,4 @@
-// Saca las capturas del README con el simulador. Uso: KEEP=1 ./build.sh && node capturas.mjs
+// Saca con el simulador las capturas del README que no son de una radio real. Uso: KEEP=1 ./build.sh && node capturas.mjs
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
@@ -23,14 +23,10 @@ const shot = (name) => {
   head.writeUInt32BE(480, 0); head.writeUInt32BE(320, 4); head[8] = 8; head[9] = 2;
   fs.writeFileSync(path.join(out, name + ".png"), Buffer.concat([Buffer.from("\x89PNG\r\n\x1a\n", "latin1"), chunk("IHDR", head), chunk("IDAT", zlib.deflateSync(raw, { level: 9 })), chunk("IEND", Buffer.alloc(0))]));
 };
-const decoder = (x, y, ms, name) => { m._sim_touch(1, 60, 295); run(700); m._sim_touch(0, 0, 0); if (name === "sstv") shot("decodificadores"); tap(x, y); run(ms); shot(name); };
 
 fs.mkdirSync(out, { recursive: true });
-m._sim_begin(t); run(1200); shot("inicio"); run(4000);
-run(12000); tap(120, 168); tap(240, 300); run(30000); shot("principal");
-tap(120, 168); tap(120, 168); run(3000); shot("aguja");
-tap(50, 300); shot("bandas"); tap(430, 20);
-tap(430, 300); shot("menu"); tap(420, 85); run(500);
-decoder(80, 175, 116000, "sstv");
-decoder(400, 175, 62000, "ft8");
+m._sim_begin(t); run(1200); shot("inicio"); run(16000);
+tap(430, 300); tap(420, 85); run(500);
+m._sim_touch(1, 60, 295); run(700); m._sim_touch(0, 0, 0); shot("decodificadores");
+tap(80, 175); run(116000); shot("sstv");
 console.log(fs.readdirSync(out).join(" "));

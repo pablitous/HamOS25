@@ -88,3 +88,7 @@ Grabado por USB el 27/12/2026, en 7.074 USB, mirando las dos patas de audio a la
 | 63 | 1571, recortada el 43 % del tiempo | 1292, recortada |
 
 Por eso todos los decodificadores usan la pata 32, con el volumen entre 42 y 50.
+
+El parlante y la pata 32 comparten la misma salida del chip. El 28/12/2026 se probó silenciar solo el canal izquierdo o solo el derecho del Si4732 (propiedad `0x4001`): en los dos casos se calla todo y FT8 deja de recibir. Por eso no se puede cortar el parlante y seguir decodificando.
+
+Bajar el volumen sí se puede, pero se pierden mensajes. En un cálculo con el ruido grabado de esta radio y señales reales de FT8 agregadas, de cada 100 mensajes que salen con volumen 46 quedan unos 90 con 38, 70 con 34 y 50 con 30.

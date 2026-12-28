@@ -373,13 +373,13 @@ function record() {
 
 {
   const c = $("screen"), send = (t) => S.live?.send(t);
-  let down = 0;   // el botón de abajo a la izquierda distingue toque corto y largo; el resto se manda al apoyar
+  let down = 0, at = 0;   // los dos botones de abajo a la izquierda distinguen toque corto y largo; el resto se manda al apoyar
   c.onpointerdown = (e) => {
     const r = c.getBoundingClientRect(), x = Math.min(479, Math.max(0, Math.floor(((e.clientX - r.left) * 480) / r.width))), y = Math.min(319, Math.max(0, Math.floor(((e.clientY - r.top) * 320) / r.height)));
-    if (x < 120 && y >= 272) down = setTimeout(() => { down = 0; send("H60,295;"); }, 500);
+    if (x < 240 && y >= 272) { at = x; down = setTimeout(() => { down = 0; send(`H${at},295;`); }, 500); }
     else send(`P${x},${y};`);
   };
-  for (const k of ["pointerup", "pointerleave", "pointercancel"]) c.addEventListener(k, () => { if (down) { clearTimeout(down); down = 0; send("P60,295;"); } });
+  for (const k of ["pointerup", "pointerleave", "pointercancel"]) c.addEventListener(k, () => { if (down) { clearTimeout(down); down = 0; send(`P${at},295;`); } });
   let roll = 0;
   c.addEventListener("wheel", (e) => {
     if (!S.live) return;

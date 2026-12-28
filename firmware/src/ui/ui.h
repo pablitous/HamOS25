@@ -54,7 +54,7 @@ class Ui : TextSink, FtxSink {
   static const int MEMORY_BYTES, STATE_BYTES;   // tamaño de lo que se guarda
 
  private:
-  enum Pop : uint8_t { NONE, P_KEY, P_BAND, P_MODE, P_STEP, P_FILTER, P_MENU, P_LANG, P_SCAN, P_MEM, P_STA, P_NET, P_TEXT, P_SET, P_INFO, P_DEC, P_BED, P_DECS };
+  enum Pop : uint8_t { NONE, P_KEY, P_BAND, P_MODE, P_STEP, P_FILTER, P_MENU, P_LANG, P_SCAN, P_MEM, P_STA, P_NET, P_TEXT, P_SET, P_INFO, P_DEC, P_BED, P_DECS, P_FTS };
   enum Panel : uint8_t { AUDIO, BAND, SCOPE, NEEDLE, PANELS };
   enum Knob : uint8_t { TUNE, VOL, SQL };
   enum Scan : uint8_t { S_OFF, S_UP, S_DOWN, S_BAND, S_MEM };
@@ -125,9 +125,13 @@ class Ui : TextSink, FtxSink {
   bool isFt() const { return dec_ >= DEC_FT8; }
   SlotDecoder* slotDecoder();             // el de dec_, nullptr si no entra en la memoria
   void ftBand(bool next);                // a la frecuencia de FT8, FT4 o JT65 más cercana, o a la siguiente
+  void ftTune(int32_t hz);
+  const int32_t* ftBands(int& n) const;
+  int ftNear();                          // la más cercana a donde está sintonizada
   const FtxMessage* ftLine(int i) const; // el que va en esa fila, nullptr si no hay
   bool ftAudio(int& level, int& rate);
-  bool holdable(int x, int y) const { return pop_ == P_DEC && y >= 272 && x < 120; }
+  bool holdable(int x, int y) const { return pop_ == P_DEC && y >= 272 && x < (isFt() ? 240 : 120); }   // el modo y, en FT8 y parecidos, la banda
+  int pressX_ = 0;
   uint32_t pressAt_ = 0;                 // cuándo pasa a ser largo el toque que está en curso
   bool battV_ = false;                   // al lado de la hora, voltaje en vez de porcentaje
   int ftLevel_ = 0, ftRate_ = 0;         // audio que llega, para mostrarlo mientras no hay mensajes

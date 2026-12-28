@@ -761,7 +761,7 @@ void Ui::tick(uint32_t now, Sink& out) {
   if (flashAt_ && !before(now, flashAt_)) flashAt_ = 0;
   if (knob_ != TUNE && !before(now, knobAt_)) knob_ = TUNE;
   if (down_ && downAt_ && !before(now, downAt_)) { downAt_ = 0; shot_ = true; }
-  if (pressAt_ && !before(now, pressAt_)) { pressAt_ = 0; hold(60, 295); }
+  if (pressAt_ && !before(now, pressAt_)) { pressAt_ = 0; hold(pressX_, 295); }
   sweep();
   if (!before(now, nextAt_)) {
     nextAt_ = now + 60;

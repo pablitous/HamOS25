@@ -17,6 +17,7 @@ void Ui::open(Pop p) {
   else if (p == P_FILTER) sel_ = v().filter;
   else if (p == P_LANG) sel_ = lang;
   else if (p == P_DECS) sel_ = dec_ - 1;
+  else if (p == P_FTS) sel_ = ftNear();
   else sel_ = 0;
   if (p == P_STEP) for (int i = 0; i < STEP_N; i++) if (STEPS[i] == v().step) sel_ = i;
   pop_ = p;
@@ -37,6 +38,7 @@ void Ui::back() {   // "Cerrar": vuelve al lugar de donde se abrió
   if (pop_ == P_DEC) setDecoder(DEC_OFF);
   Pop p = pop_;
   if (p == P_DECS) return open(P_DEC);
+  if (p == P_FTS) { pop_ = P_DEC; return; }   // siguió recibiendo
   Group g = group_;
   if (p == P_SET) { open(g == G_SCAN ? P_SCAN : P_MENU); return; }
   if (p == P_NET || (p == P_TEXT && password_)) { open(P_SET); return; }
@@ -62,6 +64,7 @@ int Ui::count() {
     case P_MENU: return MENU_N;
     case P_LANG: return LANG_COUNT;
     case P_DECS: return DEC_COUNT - 1;
+    case P_FTS: { int n; ftBands(n); return n; }
     case P_SCAN: return 5;
     case P_MEM: { int n = 0; for (Memory& m : mem_) n += m.hz != 0; return n; }
     case P_STA: return STATION_COUNT;
@@ -103,6 +106,14 @@ Ui::Cell Ui::cell(int i) {
     case P_FILTER: s = FILTERS[v().mode][i]; c.on = v().filter == i; break;
     case P_MENU: s = tr(MENU[i].t); break;
     case P_DECS: s = DEC_NAMES[i + 1]; c.on = dec_ == i + 1; break;
+    case P_FTS: {
+      int m;
+      int32_t hz = ftBands(m)[i];
+      snprintf(c.s, sizeof c.s, "%dM", hz < 2000000 ? 160 : hz < 4000000 ? 80 : hz < 6000000 ? 60 : hz < 8000000 ? 40 : hz < 11000000 ? 30 : hz < 15000000 ? 20 : hz < 19000000 ? 17 : hz < 22000000 ? 15 : hz < 25000000 ? 12 : 10);
+      freq(hz);
+      c.on = v().hz == hz;
+      return c;
+    }
     case P_LANG: s = LANG_NAMES[i]; c.on = lang == i; break;
     case P_SCAN: s = tr(SCAN_TEXT[i]); break;
     case P_MEM: { int k = memAt(n); if (k < 0) break; s = mem_[k].name; freq(mem_[k].hz); c.on = !erase_ && mem_[k].hz == v().hz; break; }
@@ -132,6 +143,7 @@ void Ui::pick(int i) {
     case P_STEP: v().step = STEPS[i]; break;
     case P_FILTER: v().filter = i; apply(); break;
     case P_DECS: dec_ = (Decode)(i + 1); memset(lines_, 0, sizeof lines_); return open(P_DEC);
+    case P_FTS: { int m; ftTune(ftBands(m)[i]); pop_ = P_DEC; return; }
     case P_LANG: lang = (Lang)i; host_.set("lang", i); break;
     case P_SCAN:
       if (i == 4) { group_ = G_SCAN; return open(P_SET); }
@@ -500,14 +512,15 @@ void Ui::hold(int x, int y) {
   if (dark_ || splash_ || !holdable(x, y)) return tap(x, y);
   wake();
   if (cfg_[C_BEEP]) host_.beep(15);
+  if (x >= 120) return open(P_FTS);
   setDecoder(DEC_OFF);                   // la lista no necesita la memoria del decodificador
   open(P_DECS);
 }
 
 void Ui::touch(bool down, int x, int y) {
-  if (down && !dark_ && !ringing_ && holdable(x, y)) { pressAt_ = now_ + 500; inputAt_ = now_; }
+  if (down && !dark_ && !ringing_ && holdable(x, y)) { pressAt_ = now_ + 500; pressX_ = x; inputAt_ = now_; }
   else if (down) tap(x, y);
-  else if (pressAt_) { pressAt_ = 0; tap(60, 295); }
+  else if (pressAt_) { pressAt_ = 0; tap(pressX_, 295); }
 }
 
 void Ui::tap(int x, int y) {
@@ -690,7 +703,7 @@ void Ui::put(char c) {
 }
 
 void Ui::decode() {
-  if (pop_ != P_DEC) return;
+  if (pop_ != P_DEC && pop_ != P_FTS) return;   // con la lista de bandas abierta sigue recibiendo
   if (ftx_ && !ftCount_ && now_ - ftAt_ >= 1000) {
     ftAt_ = now_;
     if (ftAudio(ftLevel_, ftRate_)) ftLevel_ /= 10; else ftRate_ = 0;
@@ -761,12 +774,26 @@ SlotDecoder* Ui::slotDecoder() {
   delete f;
   return nullptr;
 }
-void Ui::ftBand(bool next) {
-  const int32_t* f = dec_ == DEC_JT65 ? JT65_HZ : dec_ == DEC_FT4 ? FT4_HZ : FT8_HZ;
-  int n = dec_ == DEC_JT65 ? 9 : dec_ == DEC_FT4 ? 8 : 10, best = 0;
+const int32_t* Ui::ftBands(int& n) const {
+  n = dec_ == DEC_JT65 ? 9 : dec_ == DEC_FT4 ? 8 : 10;
+  return dec_ == DEC_JT65 ? JT65_HZ : dec_ == DEC_FT4 ? FT4_HZ : FT8_HZ;
+}
+
+int Ui::ftNear() {
+  int n, best = 0;
+  const int32_t* f = ftBands(n);
   for (int i = 1; i < n; i++) if (abs(f[i] - v().hz) < abs(f[best] - v().hz)) best = i;
-  if (next) best = (best + 1) % n;
-  recall(f[best], USB, true);
+  return best;
+}
+
+void Ui::ftBand(bool next) {
+  int n;
+  const int32_t* f = ftBands(n);
+  ftTune(f[(ftNear() + next) % n]);
+}
+
+void Ui::ftTune(int32_t hz) {
+  recall(hz, USB, true);
   if (v().filter < 4) { v().filter = 4; apply(); }
 }
 
@@ -964,7 +991,7 @@ void Ui::drawHead() {
     else *s = 0;
     cv.text(R16, s, 370, 25, DIM, RIGHT, isFt() ? 220 : 190);
   } else {
-    static const Text T[] = {T_MENU, T_MENU, T_BAND, T_MODE, T_STEP, T_FILTER, T_MENU, T_LANGUAGE, T_SCAN, T_MEMORIES, T_STATIONS, T_PICK_NET, T_MENU, T_MENU, T_MENU, T_MENU, T_EDIT_BAND, T_DECODE};
+    static const Text T[] = {T_MENU, T_MENU, T_BAND, T_MODE, T_STEP, T_FILTER, T_MENU, T_LANGUAGE, T_SCAN, T_MEMORIES, T_STATIONS, T_PICK_NET, T_MENU, T_MENU, T_MENU, T_MENU, T_EDIT_BAND, T_DECODE, T_BAND};
     Text t = pop_ == P_SET ? GROUP_NAMES[group_] : pop_ == P_INFO ? INFO_TEXT[page_] : T[pop_];
     bool mem = pop_ == P_MEM || pop_ == P_BAND;
     cv.text(mem ? B18 : B22, tr(t), 12, 25, WHITE, LEFT, mem ? 100 : pages() > 1 ? 215 : 360);

@@ -136,6 +136,11 @@ int main(int argc, char** argv) {
   check(secs < 200, "FT8 encuentra el turno sin saber la hora");
   ui->turn(1); run(100);   // el primer giro solo despierta la pantalla
   auto r1 = rows(); ui->turn(-3); run(200); shot("ft8_viejos"); check(rows() != r1, "la perilla recorre los mensajes");
+  { auto had = rows(); ui->touch(true, 180, 295); run(700); ui->touch(false, 0, 0); shot("ft8_bandas"); bool still = radio.dec == DEC_FT8;
+    close(); check(still && rows() == had, "toque largo en Otra banda: abre la lista sin cortar la recepcion ni perder los mensajes");
+    ui->turn(9); run(100); had = rows(); ui->hold(180, 295); run(32000); ui->turn(1); run(100); close(); check(rows() != had, "con la lista abierta siguen llegando mensajes");
+    ui->turn(1); run(100); ui->hold(180, 295); run(100); tap(180, 175); check(hz() == 14074000 && radio.dec == DEC_FT8, "elegir una banda de la lista va a esa frecuencia");
+    ui->hold(180, 295); run(100); tap(420, 85); check(hz() == 7074000, "volver a 40 m desde la lista"); }
   tap(180, 295); check(hz() == 10136000, "Otra banda pasa a la siguiente");
   tap(60, 295); secs = 0; while (secs < 120 && rows() == r0) { run(1000); secs++; }   // también busca el turno
   printf("    primer mensaje de FT4 a los %d s\n", secs);

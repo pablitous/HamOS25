@@ -6,12 +6,13 @@ Firmware libre para la BULOTI ATS25 Ultra, con cascada, medidor de aguja y decod
 
 | | |
 |---|---|
-| ![Pantalla principal con la banda en cascada](docs/img/principal.png) | ![Medidor de aguja](docs/img/aguja.png) |
-| ![Recepción de mensajes FT8](docs/img/ft8.png) | ![Imagen recibida por SSTV](docs/img/sstv.png) |
+| ![Pantalla principal con la cascada de audio](docs/img/principal.png) | ![Cascada ampliada](docs/img/cascada.png) |
+| ![Mensajes de FT8 recibidos en 40 metros](docs/img/ft8.png) | ![Medidor de aguja](docs/img/aguja.png) |
+| ![Osciloscopio](docs/img/osciloscopio.png) | ![Imagen recibida por SSTV](docs/img/sstv.png) |
 | ![Elección de banda](docs/img/bandas.png) | ![Elección de decodificador](docs/img/decodificadores.png) |
 | ![Menú](docs/img/menu.png) | ![Pantalla de inicio](docs/img/inicio.png) |
 
-Las capturas salen del simulador, con señales inventadas.
+Las capturas son de una ATS25 Ultra real, salvo la de SSTV, la lista de decodificadores y la pantalla de inicio, que salen del simulador.
 
 ## Cargar el firmware
 
@@ -56,7 +57,7 @@ Están en **Menú > Decodificar**. El primer botón de abajo dice cuál está en
 
 ## FT8, FT4 y JT65
 
-Elegí **FT8**, **FT4** o **JT65** en la lista de decodificadores. La radio se pone sola en USB y en la frecuencia donde se juntan todos; **Otra banda** pasa a la siguiente. La perilla recorre los mensajes. Los llamados generales (CQ) salen en verde.
+Elegí **FT8**, **FT4** o **JT65** en la lista de decodificadores. La radio se pone sola en USB y en la frecuencia donde se juntan todos; **Otra banda** pasa a la siguiente y, si la mantenés apretada, muestra todas. La perilla recorre los mensajes. Los llamados generales (CQ) salen en verde.
 
 Cada fila muestra la hora UTC, la señal en dB, el tono en Hz y el mensaje. Con la hora de internet decodifica desde el primer turno completo. Sin hora exacta prueba distintos comienzos hasta encontrar el turno: puede tardar un par de minutos.
 
@@ -75,13 +76,13 @@ Al prender, busca un DS3231, un DS1307 o un PCF8563 en el bus I2C (SDA 21, SCL 2
 | Restauración del backup | Emulador | **No** |
 | Pantallas y menús | Simulador, con miles de toques al azar | Se ven bien. Las correcciones de la 0.4 a la 0.8.1 están en prueba |
 | Arranque de HamOS 25 | Emulador de ESP32 | Sí |
-| Pantalla en vivo, captura y video | Firmware en el emulador, y web con una radio simulada | **No** |
+| Pantalla en vivo, captura y video | Firmware en el emulador, y web con una radio simulada | Captura sí, en la 0.8.1 |
 | Conservar ajustes al cambiar de versión | Emulador, de la 0.3.1 a la 0.4 | **No** |
 | Hora por internet | Solo compilado | **No** |
 | Conexión a una red Wi-Fi | Solo compilado | Sí, en la 0.3.1 |
-| Manejo del Si4732 y del mezclador | Chip simulado | **No** |
-| Decodificadores de CW, RTTY y Feld Hell | Señales generadas | **No** |
-| FT8 | 69 grabaciones reales de ft8_lib: 991 mensajes, contra 1048 de esa biblioteca. En ellas se probó también sin saber la hora | **No** |
+| Manejo del Si4732 y del mezclador | Chip simulado | Recibe en 40 y 20 metros. El mezclador, **no** |
+| Decodificadores de CW, RTTY y Feld Hell | Señales generadas | CW y RTTY sí, en la 0.8.1. Hell, **no** |
+| FT8 | 69 grabaciones reales de ft8_lib: 991 mensajes, contra 1048 de esa biblioteca. En ellas se probó también sin saber la hora | Sí, en la 0.8.1 |
 | JT65 | Una grabación real de HF de WSJT-X: 8 mensajes. Señales generadas: 60 de 60 a −20 dB, 48 de 60 a −21 dB y ningún mensaje inventado en 200 minutos de ruido. Los distintivos con prefijo o sufijo (`KP4/K1ABC`) están **sin revisar** | **No** |
 | FT4 | Señales generadas y una grabación real de WSJT-X: 5 mensajes | **No** |
 | Reloj con pila | Chips simulados | **No** |
@@ -97,7 +98,7 @@ Están en `firmware/test`: interfaz (`ui_test.mjs` y `rules_test.cpp`), pantalla
 
 - Firmware: con PlatformIO, `pio run` dentro de `firmware`. La imagen completa queda en `.pio/build/ats25-ultra/firmware.factory.bin`.
 - Simulador: con Emscripten, `firmware/sim/build.sh`.
-- Capturas de este archivo: `KEEP=1 firmware/sim/build.sh` y `node firmware/sim/capturas.mjs`.
+- Capturas del simulador que usa este archivo: `KEEP=1 firmware/sim/build.sh` y `node firmware/sim/capturas.mjs`.
 - Web: `npm install` y `npm run build` dentro de `web`.
 
 Para otra radio se copia `firmware/src/boards/ats25_ultra.h`, se cambian los pines y se agrega una sección en `platformio.ini`.
