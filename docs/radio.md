@@ -1,102 +1,104 @@
-# ATS25 Ultra: datos de esta radio
+# ATS25 Ultra: data from this radio
 
-Transcripción de las nueve pantallas de información de H-RADIO, fotografiadas el 27/12/2026. Los pines en detalle están en [pines.md](pines.md).
+**English** · [Español](radio.es.md)
 
-La clave de licencia aparece en una de las fotos y no se copió acá a propósito.
+Transcription of the nine H-RADIO information screens, photographed on December 27, 2026. The pins are detailed in [pines.md](pines.md).
 
-## Equipo (Device info)
+The license key appears in one of the photos and was left out here on purpose.
 
-| Dato | Valor |
+## Device info
+
+| Item | Value |
 |---|---|
-| Fabricante | BULOTI |
-| Modelo | ATS25Ultra |
-| Componentes | SI5351/SA612, SI4732A10, ESP32 WROOM32U, TFT ILI9488 IPS, KCX BT TX/RX |
-| Fecha de fabricación | 11.2025 |
-| Número de serie | es la MAC del ESP32 (no se publica) |
+| Manufacturer | BULOTI |
+| Model | ATS25Ultra |
+| Components | SI5351/SA612, SI4732A10, ESP32 WROOM32U, TFT ILI9488 IPS, KCX BT TX/RX |
+| Manufacturing date | 11.2025 |
+| Serial number | it is the MAC of the ESP32 (not published) |
 
-## Circuito (Circuit elements)
+## Circuit elements
 
-| Elemento | GPIO o dirección |
+| Element | GPIO or address |
 |---|---|
 | I2C SDA/SCL | 21/22 |
-| Reset del SI473x | 12 |
-| Perilla A/B/pulsador | 17/16/33 |
-| Batería: medición/carga | 35/36 |
-| Silencio por hardware | no tiene |
+| SI473x reset | 12 |
+| Knob A/B/push button | 17/16/33 |
+| Battery: measurement/charging | 35/36 |
+| Hardware mute | none |
 | Beeper | 13 |
-| Brillo de pantalla | 14 |
-| Decodificador de CW y digitales | 39 |
-| Espectro de audio | 32 |
-| Botones | no tiene |
+| Display brightness | 14 |
+| CW and digital decoder | 39 |
+| Audio spectrum | 32 |
+| Buttons | none |
 | LNA | 26 |
-| Entrada de antena de alta impedancia | no tiene |
+| High-impedance antenna input | none |
 | Bluetooth | 27, RX 25 |
 | SI473x | 0x63 |
 | SI5351 | 0x60 |
 | PCF857x | OFF |
-| Filtros de RF | GPO: no usa |
-| Mezclador de RF | GPO 2 |
+| RF filters | GPO: not used |
+| RF mixer | GPO 2 |
 
 ## ESP32
 
-| Dato | Valor |
+| Item | Value |
 |---|---|
-| Modelo | ESP32-D0WDQ5, revisión 1, 2 núcleos |
+| Model | ESP32-D0WDQ5, revision 1, 2 cores |
 | SDK | v3.3.5-1-g85c43024c |
-| Cristal | 40 MHz |
+| Crystal | 40 MHz |
 | CPU | 240 MHz |
-| Reloj de periféricos | 80000000 Hz |
-| Temperatura | 47 °C |
-| Memoria libre / mínima | 84924 / 27552 bytes |
-| EEPROM usada / libre | 232 / 48 bytes |
+| Peripheral clock | 80000000 Hz |
+| Temperature | 47 °C |
+| Free / minimum memory | 84924 / 27552 bytes |
+| EEPROM used / free | 232 / 48 bytes |
 
-## Firmware (ESP32 firmware)
+## ESP32 firmware
 
-| Dato | Valor |
+| Item | Value |
 |---|---|
-| Versión | 4.21 AIR beta |
-| Compilado | 27.10.2025 |
-| Pantalla | ILI9488I IPS, 480x320 px |
-| Huso | UTC-03:00 |
-| Batería | 3.77 V, 100 % |
-| Wi-Fi | encendido, desconectado |
-| Punto de acceso | H-RADIO, clave harduino, apagado |
+| Version | 4.21 AIR beta |
+| Built | 27.10.2025 |
+| Display | ILI9488I IPS, 480x320 px |
+| Time zone | UTC-03:00 |
+| Battery | 3.77 V, 100% |
+| Wi-Fi | on, disconnected |
+| Access point | H-RADIO, password harduino, off |
 
-La fecha, la hora, el SSID, el RSSI y los clientes web estaban vacíos.
+The date, time, SSID, RSSI and web clients were empty.
 
-## Chip de radio (SI473x firmware)
+## Radio chip (SI473x firmware)
 
-| Dato | Valor en pantalla | Lectura |
+| Item | Value on screen | Meaning |
 |---|---|---|
-| Part Number (HEX) | 20 | 0x20 = 32, o sea Si4732 |
-| Firmware Major / Minor | 49 / 48 | códigos ASCII de "1" y "0": 1.0 |
+| Part Number (HEX) | 20 | 0x20 = 32, that is, Si4732 |
+| Firmware Major / Minor | 49 / 48 | ASCII codes for "1" and "0": 1.0 |
 | Patch ID | 00 | |
-| Component Major / Minor | 54 / 48 | códigos ASCII de "6" y "0": 6.0 |
-| Chip Revision | 65 | código ASCII de "A" |
+| Component Major / Minor | 54 / 48 | ASCII codes for "6" and "0": 6.0 |
+| Chip Revision | 65 | ASCII code for "A" |
 
-## Estado al sacar la foto (SI473x)
+## State when the photo was taken (SI473x)
 
-| Dato | Valor |
+| Item | Value |
 |---|---|
-| Frecuencia, banda y modo | 14163.00 kHz, 20M, USB |
-| Paso de sintonía | 1 kHz |
-| Pasos por modo | MW 9, AM 1, SSB 1, FM 200 kHz |
-| Ancho de banda | 2200 Hz |
-| Anchos por modo | SSB 2200, SYNC 4000, AM 4000, FM AUTO |
-| BFO | OFF, 6000 Hz, paso 25 Hz |
-| Frecuencia del SI5351 | 32768.00 Hz |
+| Frequency, band and mode | 14163.00 kHz, 20M, USB |
+| Tuning step | 1 kHz |
+| Steps by mode | MW 9, AM 1, SSB 1, FM 200 kHz |
+| Bandwidth | 2200 Hz |
+| Bandwidths by mode | SSB 2200, SYNC 4000, AM 4000, FM AUTO |
+| BFO | OFF, 6000 Hz, step 25 Hz |
+| SI5351 frequency | 32768.00 Hz |
 | RSSI / SNR | 7 dBuV / 0 dB |
-| Estéreo | OFF |
-| Volumen | 42 |
-| Silenciador (SQL) | 0 dB |
+| Stereo | OFF |
+| Volume | 42 |
+| Squelch (SQL) | 0 dB |
 | AGC | ON, ATT 28 |
-| Índice de ganancia del LNA | 0/28 |
-| Ganancia máxima del AVC | 36 |
-| Capacitor de antena | 1 |
+| LNA gain index | 0/28 |
+| Maximum AVC gain | 36 |
+| Antenna capacitor | 1 |
 
-## Bandas (Bands list)
+## Bands list
 
-| N.º | Banda | Modo | Desde | Hasta | Unidad |
+| No. | Band | Mode | From | To | Unit |
 |---|---|---|---|---|---|
 | 1 | FM | FM | 87.90 | 107.90 | MHz |
 | 2 | LW | AM | 153 | 279 | kHz |
@@ -135,6 +137,6 @@ La fecha, la hora, el SSID, el RSSI y los clientes web estaban vacíos.
 | 35 | MAR | FM | 156000 | 174000 | kHz |
 | 36 | VHF | AM | 30000 | 280000 | kHz |
 
-## Créditos que muestra H-RADIO (Developers)
+## Credits shown by H-RADIO (Developers)
 
-Bernard Binns, Ricardo Lima Caratti (PU2CLR), Gert Baak (PE0MGB), Dimi @dsiberia9s (A-Explorer), Vadim Afonkin (Patch SSB), Dave Zantow (N9EWO), Antonino Russo (IU4ALH), Alexey Krupachev (RA3IAI), Alexandru Puiu (YO2LDK), Ulrich Schmidt (SSTV ideas). Todos los derechos reservados, @ 2025 HARDUINO, http://harduino.ru.
+Bernard Binns, Ricardo Lima Caratti (PU2CLR), Gert Baak (PE0MGB), Dimi @dsiberia9s (A-Explorer), Vadim Afonkin (Patch SSB), Dave Zantow (N9EWO), Antonino Russo (IU4ALH), Alexey Krupachev (RA3IAI), Alexandru Puiu (YO2LDK), Ulrich Schmidt (SSTV ideas). All rights reserved, @ 2025 HARDUINO, http://harduino.ru.

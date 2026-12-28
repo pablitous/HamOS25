@@ -1,6 +1,6 @@
 #include "lang.h"
 
-Lang lang = ES;
+Lang lang = EN;
 static const char* const TABLE[T_COUNT][LANG_COUNT] = {
 #define X(id, es, en) {es, en},
     TEXTS(X)

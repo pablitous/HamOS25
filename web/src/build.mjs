@@ -7,7 +7,7 @@ const stubs = { name: "stubs", setup(b) {
     const f = at("stubs", path.basename(a.path));
     return fs.existsSync(f) ? { path: f } : { path: a.path, namespace: "sin-stub" };
   });
-  b.onLoad({ filter: /.*/, namespace: "sin-stub" }, () => ({ contents: 'throw new Error("Chip no soportado por esta web")', loader: "js" }));
+  b.onLoad({ filter: /.*/, namespace: "sin-stub" }, () => ({ contents: 'import { L } from "./i18n.js"; throw new Error(L("Chip not supported by this page", "Chip no soportado por esta web"))', loader: "js", resolveDir: here }));
 } };
 const r = await build({ entryPoints: [at("app.js")], bundle: true, minify: true, format: "esm", target: "chrome111", write: false, charset: "utf8", legalComments: "inline", plugins: [stubs] });
 const js = r.outputFiles[0].text.replaceAll("</script", "<\\/script");

@@ -1,44 +1,52 @@
-# Cambios
+# Changes
+
+**English** · [Español](CHANGELOG.es.md)
+
+## 0.8.3
+
+- English is now the main language. A new radio, or one whose settings are erased, starts in English. When updating, each radio stays in the language it had. Change it in **Menu > Language**.
+- The page the radio serves over Wi-Fi is in English and Spanish, following the language chosen on the radio.
+- The web page and the simulator are in English and Spanish, with a button to switch.
 
 ## 0.8.2
 
-- La cascada de audio se corre con la perilla en LSB, USB y CW: cada señal queda en su lugar al sintonizar.
-- La cascada de audio y la banda por barrido se ajustan al ruido de fondo. Antes, con mucho ruido, quedaba todo de un color y las señales no se distinguían.
-- Corrige la banda por barrido: al tocar Barrer quedaba detenida en el primer punto.
-- El barrido espera a que el chip termine de sintonizar cada punto antes de medir.
-- Corrige unos puntos marcados que aparecían siempre en el borde derecho de la cascada de audio.
-- La banda por barrido explica cómo empezar cuando todavía está vacía.
+- The audio waterfall moves with the knob in LSB, USB and CW: each signal stays in place while tuning.
+- The audio waterfall and the band sweep adjust to the background noise. Before, with a lot of noise, everything was one color and signals could not be told apart.
+- Fixes the band sweep: after tapping Sweep it stayed stuck on the first point.
+- The sweep waits for the chip to finish tuning each point before measuring.
+- Fixes some bright dots that always appeared at the right edge of the audio waterfall.
+- The band sweep explains how to start when it is still empty.
 
 ## 0.8.1
 
-- Corrige el reinicio al pasar a SSTV y el aviso de falta de memoria con el Wi-Fi apagado. La imagen ocupa menos y siempre queda memoria libre.
-- La batería se mide con la calibración del ESP32. Antes marcaba casi medio volt de menos.
-- Porcentaje de batería en la pantalla principal. Al tocarlo cambia a voltaje; al tocar la hora se abre el reloj.
-- Al mantener apretado el botón del modo, en los decodificadores, se abre la lista para elegir cualquiera. En FT8, FT4 y JT65, mantener apretado **Otra banda** muestra todas las bandas.
-- Con el volumen en cero o en mute, el AGC queda quieto para que no se oiga su ruido.
+- Fixes the restart when switching to SSTV and the low memory warning with Wi-Fi off. The picture takes up less memory and there is always some free.
+- The battery is measured with the ESP32 calibration. Before, it read almost half a volt low.
+- Battery percentage on the main screen. Tap it to switch to voltage; tap the time to open the clock.
+- In the decoders, holding the mode button opens the list to choose any of them. In FT8, FT4 and JT65, holding **Next band** shows all the bands.
+- With the volume at zero or muted, the AGC stays still so that its noise is not heard.
 
 ## 0.8
 
-- El firmware pasa a llamarse HamOS 25. Al actualizar se conservan los ajustes y las memorias.
-- La pantalla de inicio muestra la dirección del proyecto en GitHub.
-- La web puede cargar la última versión con un botón.
+- The firmware is now called HamOS 25. Settings and memories are kept when updating.
+- The startup screen shows the address of the project on GitHub.
+- The web page can install the latest version with one button.
 
 ## 0.7.4
 
-- FT8, FT4, JT65, CW, RTTY y las imágenes toman el audio de la entrada que llega limpia. Antes llegaba saturado o vacío.
-- La pantalla de FT8 avisa si el volumen es muy bajo o muy alto para decodificar.
+- FT8, FT4, JT65, CW, RTTY and the pictures take the audio from the input that arrives clean. Before, it arrived saturated or empty.
+- The FT8 screen warns if the volume is too low or too high to decode.
 
 ## 0.7.3
 
-- Corrige un reinicio sin fin al arrancar con la hora automática apagada. Las versiones anteriores que ya traían ese ajuste tienen el error.
+- Fixes an endless restart at startup with automatic time turned off. Earlier versions that already had that setting have the bug.
 
 ## 0.7.2
 
-- Graba por USB el audio que recibe la radio, para estudiar fallas.
+- Records the audio the radio receives over USB, to study faults.
 
 ## 0.7.1
 
-- Mide la velocidad real del audio y la corrige para los decodificadores.
+- Measures the actual audio rate and corrects it for the decoders.
 
 ## 0.7
 
@@ -46,6 +54,6 @@
 
 ## 0.6
 
-- FT8 y FT4.
-- Reloj con pila: DS3231, DS1307 y PCF8563.
-- Al volver a una banda se usa el modo de esa banda.
+- FT8 and FT4.
+- Battery-backed clock: DS3231, DS1307 and PCF8563.
+- When you return to a band, that band's mode is used.

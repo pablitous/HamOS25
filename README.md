@@ -11,22 +11,22 @@ Free firmware for the BULOTI ATS25 Ultra, with a waterfall, a needle meter and d
 | ![Main screen with the audio waterfall](docs/img/principal.png) | ![Enlarged waterfall](docs/img/cascada.png) |
 | ![Band scan](docs/img/barrido.png) | ![FT8 messages received on 40 meters](docs/img/ft8.png) |
 | ![Needle meter](docs/img/aguja.png) | ![Oscilloscope](docs/img/osciloscopio.png) |
-| ![Picture received over SSTV](docs/img/sstv.png) | ![Band selection](docs/img/bandas.png) |
-| ![Decoder selection](docs/img/decodificadores.png) | ![Menu](docs/img/menu.png) |
-| ![Information screen](docs/img/info.png) | ![Startup screen](docs/img/inicio.png) |
+| ![Picture received over SSTV](docs/img/en/sstv.png) | ![Band selection](docs/img/bandas.png) |
+| ![Decoder selection](docs/img/en/decodificadores.png) | ![Menu](docs/img/menu.png) |
+| ![Information screen](docs/img/info.png) | ![Startup screen](docs/img/en/inicio.png) |
 
 The screenshots come from a real ATS25 Ultra, except for SSTV, the decoder list and the startup screen, which come from the simulator.
 
 ## Installing the firmware
 
-You need Chrome or Edge on a computer and a USB data cable. The web page is in Spanish only, so the button names below are shown as they appear, with a translation.
+You need Chrome or Edge on a computer and a USB data cable. The web page opens in English; the button at the top right switches it to Spanish.
 
 1. Go to **https://pablitous.github.io/HamOS25/**.
-2. Turn the radio on, plug it in over USB and click **Conectar la radio** (Connect the radio).
-3. Click **Hacer el backup** (Make the backup). When it finishes, a `.bin` file with the full memory is downloaded. Keep it in two places, don't rename it, and don't publish it: it may include the activation and Wi-Fi passwords.
-4. Click **Cargar HamOS 25** (Install HamOS 25) and wait for it to finish without unplugging the radio.
+2. Turn the radio on, plug it in over USB and click **Connect the radio**.
+3. Click **Make the backup**. When it finishes, a `.bin` file with the full memory is downloaded. Keep it in two places, don't rename it, and don't publish it: it may include the activation and Wi-Fi passwords.
+4. Click **Install HamOS 25** and wait for it to finish without unplugging the radio.
 
-If the radio already runs HamOS 25, your settings, memories and Wi-Fi networks are kept. You can also restore the backup from the same page to go back to the previous firmware.
+The radio starts in English; to switch to Spanish, go to **Menu > Language**. If it already runs HamOS 25, your language, settings, memories and Wi-Fi networks are kept. You can also restore the backup from the same page to go back to the previous firmware.
 
 ## Contents
 
@@ -35,20 +35,20 @@ If the radio already runs HamOS 25, your settings, memories and Wi-Fi networks a
 | `simulador.html` | HamOS 25 in the browser, without the radio |
 | `web/index.html` | Web page for backups, firmware installation and the live radio screen |
 | `firmware/` | C++ code |
-| `docs/` | Radio details and pin map (in Spanish) |
-| `CHANGELOG.md` | Changes in each version (in Spanish) |
+| `docs/` | Radio details and pin map |
+| `CHANGELOG.md` | Changes in each version |
 
 ## Simulator
 
-Open the [simulator](https://pablitous.github.io/HamOS25/simulador.html), or double-click `simulador.html`. It uses the same screen code as the radio, with made-up signals.
+Open the [simulator](https://pablitous.github.io/HamOS25/simulador.html), or double-click `simulador.html`. It uses the same screen code as the radio, with made-up signals. It opens in English; switch to Spanish with the button at the top or from the radio's own menu.
 
 ## More about the web page
 
 It also works offline: open `web/index.html` in Chrome or Edge. In that case the button that installs the latest version does not appear.
 
-**Escribir en la radio** (Write to the radio) is enabled once you have a backup. Use it to restore that backup or to install a full image from a single `.bin`.
+**Write to the radio** is enabled once you have a backup. Use it to restore that backup or to install a full image from a single `.bin`.
 
-**Pantalla de la radio** (Radio screen) only works with HamOS 25 installed. It shows the screen live over the cable (since version 0.4), takes PNG screenshots and records video without audio. It also lets you control the radio with the mouse or keyboard.
+**Radio screen** only works with HamOS 25 installed. It shows the screen live over the cable (since version 0.4), takes PNG screenshots and records video without audio. It also lets you control the radio with the mouse or keyboard.
 
 ## Bands
 
@@ -109,7 +109,7 @@ To support another radio, copy `firmware/src/boards/ats25_ultra.h`, change the p
 ## Publishing a release
 
 1. Change `APP_VERSION` in `firmware/src/ui/ui.h`.
-2. Add a section with that number at the top of `CHANGELOG.md`, for example `## 0.9`.
+2. Add a section with that number at the top of `CHANGELOG.md`, for example `## 0.9`, and the same one in Spanish in `CHANGELOG.es.md`.
 3. Push the changes to `main`.
 
 GitHub tests, builds and publishes automatically: it creates the release with the `.bin` and the changes, and updates the web page. If the number has not changed, it builds to check that everything works and does not publish a new release.

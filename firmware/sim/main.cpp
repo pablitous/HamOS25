@@ -21,9 +21,10 @@ struct Web : Host {
   void save(const char* k, const void* p, int n) override { js_save(k, p, n); }
   void wipe() override { js_wipe(); }
   void fact(Fact f, char* o, int n) override {
-    static const char* const F[FACT_COUNT] = {"ATS25 Ultra", "BULOTI", "Si4732, Si5351, SA612", "Simulador", __DATE__, "ESP32-D0WD, 240 MHz", "Simulador", "2 x 240 MHz", "4 MB", "", "270 KB", "",
+    const char* const sim = lang == EN ? "Simulator" : "Simulador";
+    const char* const F[FACT_COUNT] = {"ATS25 Ultra", "BULOTI", "Si4732, Si5351, SA612", sim, __DATE__, "ESP32-D0WD, 240 MHz", sim, "2 x 240 MHz", "4 MB", "", "270 KB", "",
         "ILI9488 IPS, 480x320", nullptr, nullptr, "", "", "", "", "3.95 V, 80 %", "", "21 / 22", "12", "17 / 16 / 33", "35 / 36", "13", "14", "39", "32", "26", "27 / 25", "18 / 23 / 19", "GPO 2, CLK0",
-        "142", "98", "7 / 2", "FG", "GG", "GF", "PP", "Simulador", "", "", "3000 32000", ""};
+        "142", "98", "7 / 2", "FG", "GG", "GF", "PP", sim, "", "", "3000 32000", ""};
     if (f == FACT_CLOCK) { snprintf(o, n, "%d", clockFrom); return; }
     if (f == FACT_IP && wifiMode) { snprintf(o, n, "http://192.168.0.25"); return; }
     if (f == FACT_SIGNAL && wifiMode == 1) { snprintf(o, n, "-58 dBm"); return; }
@@ -38,7 +39,7 @@ struct Web : Host {
   void wifi(int m) override { wifiMode = m; }
   void wifiJoin(const char* s, const char*) override { snprintf(net, sizeof net, "%s", s); }
   void wifiScan() override {}
-  int wifiFound(int i, char* o, int n) override { static const char* const N[] = {"Casa", "Taller", "Vecino 2.4G"}; if (i >= 0 && i < 3) snprintf(o, n, "%s", N[i]); return 3; }
+  int wifiFound(int i, char* o, int n) override { static const char* const N[LANG_COUNT][3] = {{"Casa", "Taller", "Vecino 2.4G"}, {"Home", "Workshop", "Neighbor 2.4G"}}; if (i >= 0 && i < 3) snprintf(o, n, "%s", N[lang][i]); return 3; }
   void clock(bool) override {}
   bool exactTime(uint32_t& ms) override { if (exactMs < 0 || clockFrom != 3) return false; ms = exactMs; return true; }
   void setClock(int u, bool rds) override { clockFrom = rds ? 2 : 1; js_event("clock", u); }
@@ -74,6 +75,7 @@ EMSCRIPTEN_KEEPALIVE void sim_turn(int d) { ui.turn(d); }
 EMSCRIPTEN_KEEPALIVE void sim_button(int d) { ui.button(d); }
 EMSCRIPTEN_KEEPALIVE void sim_type(int c) { ui.type((char)c); }
 EMSCRIPTEN_KEEPALIVE void sim_clock(int utcMinutes) { ui.clock(utcMinutes); }
+EMSCRIPTEN_KEEPALIVE void sim_lang(int l) { lang = l == EN ? EN : ES; store.set("lang", lang); }
 EMSCRIPTEN_KEEPALIVE void sim_exact(int ms) { exactMs = radio.utc = ms; }
 EMSCRIPTEN_KEEPALIVE int sim_steady() { return ui.steady(); }
 EMSCRIPTEN_KEEPALIVE int sim_overflows() { return ui.cv.overflows; }

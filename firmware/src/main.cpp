@@ -294,7 +294,7 @@ static void webState() {
   int n = 0;
   for (const char* c = s.ps; *c && n < 16; c++) if (*c != '"' && *c != '\\') ps[n++] = *c;
   ps[n] = 0;
-  snprintf(b, sizeof b, "{\"hz\":%d,\"mode\":%d,\"vol\":%d,\"rssi\":%d,\"snr\":%d,\"name\":\"%s\",\"batt\":%d}", (int)ui->hz(), ui->mode(), ui->volume(), s.rssi, s.snr, ps, host.percent());
+  snprintf(b, sizeof b, "{\"hz\":%d,\"mode\":%d,\"vol\":%d,\"rssi\":%d,\"snr\":%d,\"name\":\"%s\",\"batt\":%d,\"lang\":%d}", (int)ui->hz(), ui->mode(), ui->volume(), s.rssi, s.snr, ps, host.percent(), lang);
   server.sendHeader("Cache-Control", "no-store");
   server.send(200, "application/json", b);
 }
@@ -317,7 +317,7 @@ static const struct { const char* key; size_t size; } BLOBS[] = {{"mem", (size_t
 static void webSave() {
   String s = "HamOS25 1\n";
   for (const Setting& c : SETTING) if (*c.key) s += String(c.key) + "=" + host.p.getInt(c.key, c.def) + "\n";
-  s += String("lang=") + host.p.getInt("lang", 0) + "\n";
+  s += String("lang=") + (int)lang + "\n";
   for (auto& it : BLOBS) {
     const char* k = it.key;
     size_t n = host.p.getBytesLength(k);
@@ -328,13 +328,13 @@ static void webSave() {
     for (size_t i = 0; i < n; i++) { char h[3]; snprintf(h, sizeof h, "%02x", b[i]); s += h; }
     s += "\n";
   }
-  server.sendHeader("Content-Disposition", "attachment; filename=HamOS25-ajustes.txt");
+  server.sendHeader("Content-Disposition", lang == ES ? "attachment; filename=HamOS25-ajustes.txt" : "attachment; filename=HamOS25-settings.txt");
   server.send(200, "text/plain", s);
 }
 static void webLoad() {
   if (!own()) return;
   const String& s = server.arg("plain");
-  if ((!s.startsWith("HamOS25 1\n") && !s.startsWith("HamSO25 1\n")) || s.length() > 40000) return server.send(400, "text/plain", "Ese archivo no es de HamOS 25");
+  if ((!s.startsWith("HamOS25 1\n") && !s.startsWith("HamSO25 1\n")) || s.length() > 40000) return server.send(400, "text/plain", lang == ES ? "Ese archivo no es de HamOS 25" : "That is not a HamOS 25 file");
   for (int at = 10; at < (int)s.length();) {
     int end = s.indexOf('\n', at), eq = s.indexOf('=', at);
     if (end < 0) end = s.length();

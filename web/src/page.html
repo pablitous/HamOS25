@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es-AR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HamOS 25: backup y firmware para ATS25 Ultra</title>
+<title data-es="HamOS 25: backup y firmware para ATS25 Ultra">HamOS 25: backup and firmware for the ATS25 Ultra</title>
 <style>
 /*FONTS*/
 :root{color-scheme:dark;--case:#0e1113;--panel:#171c1f;--glass:#04090d;--ink:#eef4f7;--soft:#9fb0b9;--line:#2b353b;--sky:#2f9fdd;--pale:#8fd3f7;--needle:#ff8c1a;--ok:#7fe0a8;--warn:#ffc46b;--bad:#ff8a75;--log:390px;--top:230px}
@@ -75,6 +75,7 @@ aside button{min-height:36px;padding:4px 12px;font-size:15px;background-color:va
 #log .step{color:var(--pale);font-weight:600}#log .good{color:var(--ok);font-weight:600}#log .warn{color:var(--warn)}#log .bad{color:var(--bad)}
 dialog{border:0;border-top:9px solid var(--sky);border-radius:6px;background:var(--panel);color:var(--ink);max-width:540px;padding:24px}dialog[open]{animation:in .25s}dialog::backdrop{background:#000b}
 dialog h2{display:block}
+#lang{float:right;min-height:36px;padding:4px 12px;font-size:15px;margin:0 0 8px 16px}
 @media(max-width:1080px){body{display:block;padding-bottom:178px}main{padding:22px 18px 40px}
 aside{position:fixed;inset:auto 0 0;height:170px;z-index:8;border-top:2px solid var(--sky)}aside header{padding:8px 14px}#log{margin:0 8px 8px}aside h2{font-size:17px}}
 @media(max-width:560px){h1{font-size:27px}section{padding-left:44px}#radio>b{font-size:25px;top:10px}.glass{padding:10px 12px}#status{font-size:17px}#pct{font-size:30px}#fall{height:44px}dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:8px}}
@@ -83,70 +84,71 @@ aside{position:fixed;inset:auto 0 0;height:170px;z-index:8;border-top:2px solid 
 </style>
 </head>
 <body><main>
-<h1>Backup y firmware para tu radio</h1>
-<p class="soft">Copiá la memoria completa antes de tocar nada. Todo pasa entre tu navegador y el cable USB: ningún archivo se sube a internet.</p>
+<button id="lang" class="alt" lang="es">Español</button>
+<h1 data-es="Backup y firmware para tu radio">Backup and firmware for your radio</h1>
+<p class="soft" data-es="Copiá la memoria completa antes de tocar nada. Todo pasa entre tu navegador y el cable USB: ningún archivo se sube a internet.">Copy the full memory before changing anything. Everything happens between your browser and the USB cable: no file is uploaded to the internet.</p>
 
 <div id="radio"><b>ATS25 Ultra</b>
   <div class="frame"><div class="glass">
-    <div class="status"><span id="status" role="status">Sin conexión</span><span id="pct"></span></div>
+    <div class="status"><span id="status" role="status" data-es="Sin conexión">Not connected</span><span id="pct"></span></div>
     <canvas id="fall" width="300" height="37" aria-hidden="true"></canvas>
-    <svg id="scale" role="img" aria-label="Avance sobre la memoria de la radio"></svg>
+    <svg id="scale" role="img" aria-label="Progress through the radio's memory" data-es-label="Avance sobre la memoria de la radio"></svg>
     <ol id="stages" hidden></ol>
-    <canvas id="screen" width="480" height="320" tabindex="0" aria-label="Pantalla de la radio" hidden></canvas>
+    <canvas id="screen" width="480" height="320" tabindex="0" aria-label="Radio screen" data-es-label="Pantalla de la radio" hidden></canvas>
     <div id="toolslot"></div>
-    <p class="soft" id="livehint" hidden>Hacé clic donde tocarías la pantalla y usá la rueda del mouse como perilla. Con el teclado, las flechas giran la perilla y Enter la aprieta. El video no graba el audio.</p>
+    <p class="soft" id="livehint" hidden data-es="Hacé clic donde tocarías la pantalla y usá la rueda del mouse como perilla. Con el teclado, las flechas giran la perilla y Enter la aprieta. El video no graba el audio.">Click where you would tap the screen and use the mouse wheel as the knob. On the keyboard, the arrows turn the knob and Enter presses it. Videos have no audio.</p>
   </div></div>
   <div id="error" class="note bad" role="alert" hidden></div>
 </div>
 
 <section id="s1">
-  <h2><i>1</i>Conectar</h2>
+  <h2><i>1</i><span data-es="Conectar">Connect</span></h2>
   <div id="noserial" class="note bad" hidden></div>
   <div id="offline">
-    <p>Prendé la radio, con batería cargada, y enchufala por USB. Cerrá cualquier otro programa que use el puerto.</p>
-    <div class="row"><button id="connect">Conectar la radio</button></div>
-    <details><summary>No aparece o no conecta</summary><ul>
-      <li>Probá otro cable. Muchos cables USB solo cargan y no pasan datos.</li>
-      <li>Si la lista sale vacía, puede faltar el driver del chip USB. En el Administrador de dispositivos de Windows, mirá qué nombre aparece al enchufarla (por ejemplo CH340 o CP210x).</li>
-      <li>Si el puerto aparece pero no responde, la radio puede necesitar que la pongas en modo de carga a mano, con un botón apretado al encender. En ese caso, copiá el registro técnico.</li>
+    <p data-es="Prendé la radio, con batería cargada, y enchufala por USB. Cerrá cualquier otro programa que use el puerto.">Turn the radio on, with the battery charged, and plug it in over USB. Close any other program that uses the port.</p>
+    <div class="row"><button id="connect" data-es="Conectar la radio">Connect the radio</button></div>
+    <details><summary data-es="No aparece o no conecta">Not listed or won't connect</summary><ul>
+      <li data-es="Probá otro cable. Muchos cables USB solo cargan y no pasan datos.">Try another cable. Many USB cables only charge and carry no data.</li>
+      <li data-es="Si la lista sale vacía, puede faltar el driver del chip USB. En el Administrador de dispositivos de Windows, mirá qué nombre aparece al enchufarla (por ejemplo CH340 o CP210x).">If the list is empty, the driver for the USB chip may be missing. In Windows Device Manager, see which name appears when you plug the radio in (for example CH340 or CP210x).</li>
+      <li data-es="Si el puerto aparece pero no responde, la radio puede necesitar que la pongas en modo de carga a mano, con un botón apretado al encender. En ese caso, copiá el registro técnico.">If the port is listed but does not respond, you may need to put the radio in download mode by hand, holding a button while turning it on. In that case, copy the technical log.</li>
     </ul></details>
-    <label class="soft">Velocidad <select id="baud"><option value="921600">921600 (rápida)</option><option value="460800" selected>460800 (normal)</option><option value="115200">115200 (segura)</option></select></label>
+    <label class="soft"><span data-es="Velocidad">Speed</span> <select id="baud"><option value="921600" data-es="921600 (rápida)">921600 (fast)</option><option value="460800" selected>460800 (normal)</option><option value="115200" data-es="115200 (segura)">115200 (safe)</option></select></label>
   </div>
   <div id="online" hidden>
     <dl id="info"></dl><div id="prot"></div>
-    <div class="row"><button id="restart" class="alt">Desconectar y reiniciar la radio</button></div>
+    <div class="row"><button id="restart" class="alt" data-es="Desconectar y reiniciar la radio">Disconnect and restart the radio</button></div>
   </div>
 </section>
 
 <section id="s2" class="locked">
-  <h2><i>2</i>Backup</h2><p class="lock soft">Primero conectá la radio.</p>
-  <p>Lee toda la memoria sin modificarla y después la compara con la radio. No desenchufes el cable hasta que termine.</p>
-  <div class="row"><button id="backup">Hacer el backup</button><button id="cancel" class="alt" hidden>Pausar</button>
-  <label class="file alt" id="openlabel">Abrir uno que ya tengo<input type="file" id="open" accept=".bin"></label></div>
+  <h2><i>2</i>Backup</h2><p class="lock soft" data-es="Primero conectá la radio.">Connect the radio first.</p>
+  <p data-es="Lee toda la memoria sin modificarla y después la compara con la radio. No desenchufes el cable hasta que termine.">Reads the whole memory without changing it and then compares it with the radio. Do not unplug the cable until it finishes.</p>
+  <div class="row"><button id="backup" data-es="Hacer el backup">Make the backup</button><button id="cancel" class="alt" hidden data-es="Pausar">Pause</button>
+  <label class="file alt" id="openlabel"><span data-es="Abrir uno que ya tengo">Open one I already have</span><input type="file" id="open" accept=".bin"></label></div>
   <div id="bk" hidden><div id="bkmsg"></div><dl id="bkinfo"></dl>
-    <div class="row"><button id="save" class="alt">Descargar otra vez</button></div>
-    <details><summary>Particiones de la memoria</summary><div class="wide" id="parts"></div></details>
-    <p class="soft">Guardalo en dos lugares y no lo publiques: puede incluir tu activación y claves de Wi‑Fi. No le cambies el nombre, porque la web lo usa para comprobar que es de esta radio.</p></div>
+    <div class="row"><button id="save" class="alt" data-es="Descargar otra vez">Download again</button></div>
+    <details><summary data-es="Particiones de la memoria">Memory partitions</summary><div class="wide" id="parts"></div></details>
+    <p class="soft" data-es="Guardalo en dos lugares y no lo publiques: puede incluir tu activación y claves de Wi‑Fi. No le cambies el nombre, porque la web lo usa para comprobar que es de esta radio.">Keep it in two places and do not publish it: it may include your activation and Wi‑Fi passwords. Do not rename it, because this page uses the name to check that it belongs to this radio.</p></div>
 </section>
 
 <section id="s3" class="locked">
-  <h2><i>3</i>Escribir en la radio</h2><p class="lock soft" id="lock3">Se habilita cuando tengas un backup verificado.</p>
-  <p>Volvé al estado del backup o cargá un firmware nuevo. Al terminar, la web comprueba lo escrito.</p>
-  <div class="row"><button id="latest" hidden></button><button id="restore" class="alt">Restaurar el backup</button>
-  <label class="file alt" id="fwlabel">Cargar un firmware nuevo<input type="file" id="fw" accept=".bin"></label></div>
-  <details id="news" hidden><summary>Qué cambió en esta versión</summary><pre id="notes"></pre></details>
+  <h2><i>3</i><span data-es="Escribir en la radio">Write to the radio</span></h2><p class="lock soft" id="lock3" data-es="Se habilita cuando tengas un backup verificado.">Enabled once you have a verified backup.</p>
+  <p data-es="Volvé al estado del backup o cargá un firmware nuevo. Al terminar, la web comprueba lo escrito.">Go back to the state in the backup or install new firmware. When it finishes, the page checks what was written.</p>
+  <div class="row"><button id="latest" hidden></button><button id="restore" class="alt" data-es="Restaurar el backup">Restore the backup</button>
+  <label class="file alt" id="fwlabel"><span data-es="Cargar un firmware nuevo">Install new firmware</span><input type="file" id="fw" accept=".bin"></label></div>
+  <details id="news" hidden><summary data-es="Qué cambió en esta versión">What changed in this version</summary><pre id="notes"></pre></details>
   <p class="soft" id="fwhint"></p>
   <div id="wmsg"></div>
 </section>
 
 <section id="s4">
-  <h2><i>4</i>Pantalla de la radio</h2>
-  <p>Solo con HamOS 25 cargado y la radio prendida. Para verla en vivo hace falta la versión 0.4 o una más nueva.</p>
-  <div id="toolhome"><div class="row" id="tools"><button id="live">Ver la pantalla en vivo</button><button id="shot" class="alt">Sacar una captura</button><button id="rec" class="alt">Grabar un video</button></div></div>
+  <h2><i>4</i><span data-es="Pantalla de la radio">Radio screen</span></h2>
+  <p data-es="Solo con HamOS 25 cargado y la radio prendida. Para verla en vivo hace falta la versión 0.4 o una más nueva.">Only with HamOS 25 installed and the radio on. The live view needs version 0.4 or newer.</p>
+  <div id="toolhome"><div class="row" id="tools"><button id="live" data-es="Ver la pantalla en vivo">View the live screen</button><button id="shot" class="alt" data-es="Sacar una captura">Take a screenshot</button><button id="rec" class="alt" data-es="Grabar un video">Record a video</button></div></div>
 </section>
 
 </main>
-<aside aria-label="Registro técnico"><header><h2>Registro</h2><button id="copy" class="alt">Copiar</button></header><div id="log" tabindex="0"></div></aside>
-<dialog id="dlg"><h2 id="dt"></h2><div id="db"></div><div class="row"><button id="dyes"></button><button id="dno" class="alt">Cancelar</button></div></dialog>
+<aside aria-label="Technical log" data-es-label="Registro técnico"><header><h2 data-es="Registro">Log</h2><button id="copy" class="alt" data-es="Copiar">Copy</button></header><div id="log" tabindex="0"></div></aside>
+<dialog id="dlg"><h2 id="dt"></h2><div id="db"></div><div class="row"><button id="dyes"></button><button id="dno" class="alt" data-es="Cancelar">Cancel</button></div></dialog>
 <script type="module">/*APP*/</script>
 </body></html>

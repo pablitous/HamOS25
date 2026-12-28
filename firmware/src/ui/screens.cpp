@@ -426,7 +426,7 @@ void Ui::act(Cfg c) {
   if (c == C_TOUCH) { host_.calibrateTouch(); layoutKey_ = 0; return; }
   if (!sure_) { sure_ = true; return say(tr(T_SURE)); }
   sure_ = false;
-  if (c == C_RESET) host_.wipe();
+  if (c == C_RESET) { host_.wipe(); host_.set("lang", EN); }
   host_.restart();
 }
 

@@ -1,4 +1,5 @@
 // Pantalla en vivo de HamOS 25 por USB. El formato está explicado en firmware/src/ui/live.h.
+import { L } from "./i18n.js";
 const W = 480, H = 320;
 
 export class LiveReader {
@@ -77,7 +78,7 @@ export class LiveLink {
     try { this.rd?.releaseLock(); } catch { /* ya estaba suelto */ }
     await this.queue;
     await this.port.close().catch(() => {});
-    this.onEnd(this.stopping ? null : error ?? new Error("Se cortó la conexión"));
+    this.onEnd(this.stopping ? null : error ?? new Error(L("The connection was lost", "Se cortó la conexión")));
   }
 
   async stop() { this.stopping = true; await this.rd?.cancel().catch(() => {}); await this.done; }

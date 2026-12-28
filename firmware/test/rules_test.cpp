@@ -183,6 +183,17 @@ int main(int argc, char** argv) {
   check(BANDS[b].step != step, "se vuelve a cambiar");
   close(); tap(158, 20); tap(247, 20); tap(247, 20);
   check(BANDS[b].step == step, "Originales devuelve todas las bandas");
+
+  {   // idioma: al final, porque cambia el de todas las pantallas
+    TestHost fresh; Ui a(radio, fresh); a.begin(t);
+    check(lang == EN && fresh.i["lang"] == EN, "una radio nueva arranca en ingles y lo guarda");
+    fresh.b["state"] = std::string(Ui::STATE_BYTES, 0); Ui b2(radio, fresh); b2.begin(t);
+    check(lang == EN, "despues de usarla sigue en ingles");
+    TestHost old; old.b["state"] = std::string(Ui::STATE_BYTES, 0); Ui c(radio, old); c.begin(t);
+    check(lang == ES && old.i["lang"] == ES, "una radio ya usada que nunca eligio idioma sigue en espanol");
+    TestHost chose; chose.b["state"] = std::string(Ui::STATE_BYTES, 0); chose.i["lang"] = EN; Ui d(radio, chose); d.begin(t);
+    check(lang == EN && chose.i["lang"] == EN, "el idioma elegido se respeta");
+  }
   printf("%d fallas\n", bad);
   return bad != 0;
 }

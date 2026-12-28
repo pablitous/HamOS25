@@ -32,7 +32,6 @@ const int Ui::MEMORY_BYTES = sizeof(Ui::mem_), Ui::STATE_BYTES = sizeof(Ui::Save
 
 void Ui::begin(uint32_t now) {
   now_ = nextAt_ = inputAt_ = now;
-  lang = (Lang)clampi(host_.get("lang", ES), 0, LANG_COUNT - 1);
   for (int i = 0; i < CFG_COUNT; i++) cfg_[i] = *SETTING[i].key ? clampi(host_.get(SETTING[i].key, SETTING[i].def), SETTING[i].min, SETTING[i].max) : SETTING[i].def;
   if (!host_.load("bands", BAND_EDITS, sizeof BAND_EDITS)) for (BandEdit& e : BAND_EDITS) e = BandEdit();
   limits();
@@ -45,7 +44,12 @@ void Ui::begin(uint32_t now) {
   if (!host_.load("mem", mem_, sizeof mem_)) memset(mem_, 0, sizeof mem_);
   for (Memory& m : mem_) if (m.mode >= MODE_COUNT || m.filter >= filterCount(m.mode) || m.step <= 0) m.hz = 0;
   Saved s;
-  if (host_.load("state", &s, sizeof s) && s.size == sizeof s) {
+  bool used = host_.load("state", &s, sizeof s);
+  // Una radio nueva arranca en inglés. Hasta la 0.8.2 era en español y solo se guardaba al cambiarlo: si ya se usó y no hay nada guardado, sigue en español.
+  int l = host_.get("lang", -1);
+  if (l < 0) host_.set("lang", l = used ? ES : EN);
+  lang = (Lang)clampi(l, 0, LANG_COUNT - 1);
+  if (used && s.size == sizeof s) {
     bool ok = s.ab < 2 && s.panel < PANELS;
     for (Vfo& f : s.vfo) ok = ok && f.band < BAND_COUNT && f.mode < MODE_COUNT && f.filter < filterCount(f.mode) && f.step > 0;
     for (int i = 0; i < BAND_COUNT; i++) ok = ok && s.mode[i] < MODE_COUNT;

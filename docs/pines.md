@@ -1,94 +1,96 @@
-# Mapa de pines de la ATS25 Ultra
+# ATS25 Ultra pin map
 
-Sale de leer el programa H-RADIO 4.21 AIR beta en el backup de esta radio (27/12/2026). El backup tiene guardado el modelo 10, que en la lista del programa es "ATS25Ultra".
+**English** · [Español](pines.es.md)
 
-La pantalla "Circuit elements" de la radio confirmó después todos los pines de I2C, perilla, batería, beeper, luz, LNA, Bluetooth, decodificador y espectro. Los de pantalla y táctil no aparecen ahí y salen solo del programa. Los demás datos están en [radio.md](radio.md).
+It comes from reading the H-RADIO 4.21 AIR beta program in the backup of this radio (December 27, 2026). The backup has model 10 stored, which is "ATS25Ultra" in the program's list.
 
-No se midió nada en la placa. "Alta" quiere decir que el programa usa ese pin de forma directa y sin ambigüedad. "Media" quiere decir que el pin está claro, pero falta confirmar qué hace o cómo se activa.
+The radio's "Circuit elements" screen later confirmed all the pins for I2C, knob, battery, beeper, backlight, LNA, Bluetooth, decoder and spectrum. The display and touch pins are not shown there and come only from the program. The rest of the data is in [radio.md](radio.md).
 
-## Pantalla y táctil (bus SPI compartido)
+Nothing was measured on the board. "High" means that the program uses that pin directly and unambiguously. "Medium" means that the pin is clear, but what it does or how it is activated is still to be confirmed.
 
-| Señal | GPIO | Confianza |
+## Display and touch (shared SPI bus)
+
+| Signal | GPIO | Confidence |
 |---|---|---|
-| SCLK | 18 | Alta |
-| MISO | 19 | Alta |
-| MOSI | 23 | Alta |
-| CS de la pantalla ILI9488 | 15 | Alta |
-| DC | 2 | Alta |
-| RESET de la pantalla | 4 | Alta |
-| CS del táctil (comandos tipo XPT2046) | 5 | Alta |
-| Luz de pantalla | 14 | Alta |
+| SCLK | 18 | High |
+| MISO | 19 | High |
+| MOSI | 23 | High |
+| CS of the ILI9488 display | 15 | High |
+| DC | 2 | High |
+| Display RESET | 4 | High |
+| Touch CS (XPT2046-type commands) | 5 | High |
+| Backlight | 14 | High |
 
-## Radio (bus I2C)
+## Radio (I2C bus)
 
-| Señal | GPIO o dirección | Confianza |
+| Signal | GPIO or address | Confidence |
 |---|---|---|
-| SDA | 21 | Alta |
-| SCL | 22 | Alta |
-| RESET del Si4732 | 12 | Alta |
-| Si4732 | 0x63 | Alta |
-| Si5351 | 0x60, cristal de 25 MHz | Alta |
-| Reloj de 32,768 kHz para el Si4732 | salida CLK1 del Si5351 | Media |
+| SDA | 21 | High |
+| SCL | 22 | High |
+| Si4732 RESET | 12 | High |
+| Si4732 | 0x63 | High |
+| Si5351 | 0x60, 25 MHz crystal | High |
+| 32.768 kHz clock for the Si4732 | CLK1 output of the Si5351 | Medium |
 
-## Perilla
+## Knob
 
-| Señal | GPIO | Confianza |
+| Signal | GPIO | Confidence |
 |---|---|---|
-| A | 17 | Alta |
-| B | 16 | Alta |
-| Pulsador | 33 | Alta |
+| A | 17 | High |
+| B | 16 | High |
+| Push button | 33 | High |
 
-## Resto
+## Other
 
-| Señal | GPIO | Confianza |
+| Signal | GPIO | Confidence |
 |---|---|---|
-| Medición de batería | 35 | Alta |
-| Estado de carga | 36 | Alta |
-| Beeper | 13 | Alta |
-| Habilitación del amplificador de antena (LNA), nivel alto | 26 | Alta |
-| Bluetooth, encendido del módulo (nivel alto) | 27 | Alta |
-| Bluetooth, modo parlante (nivel alto, junto con el 27) | 25 | Alta |
-| Decodificador de CW y digitales | 39 | Alta |
-| Espectro de audio | 32 | Alta |
+| Battery measurement | 35 | High |
+| Charging status | 36 | High |
+| Beeper | 13 | High |
+| Antenna amplifier (LNA) enable, high level | 26 | High |
+| Bluetooth, module power (high level) | 27 | High |
+| Bluetooth, speaker mode (high level, together with 27) | 25 | High |
+| CW and digital decoder | 39 | High |
+| Audio spectrum | 32 | High |
 
-Este modelo no usa pin de silencio de audio, de antena en alta impedancia ni de encendido.
+This model has no audio mute pin, high-impedance antenna pin or power pin.
 
-## Cómo recibe cada banda
+## How each band is received
 
-Sale de la misma lectura del programa. Son datos de funcionamiento, no código.
+This comes from the same reading of the program. It describes how it works; it is not code.
 
-| Qué | Cómo |
+| What | How |
 |---|---|
-| CLK1 del Si5351 | Reloj de 32,768 kHz del Si4732 |
-| CLK0 del Si5351 | Oscilador del mezclador (SA612) |
-| GPO 1 del Si4732 | 1 en AM y SSB, 0 en FM |
-| GPO 2 del Si4732 | 1 cuando se usa el mezclador |
-| Se usa el mezclador | En AM y SSB por encima de 30 MHz, y en FM fuera de 64 a 108 MHz |
-| Oscilador | Frecuencia deseada menos la frecuencia intermedia |
-| Frecuencia intermedia en AM y SSB | Entre 12,3 y 30 MHz, donde haya menos ruido |
-| Frecuencia intermedia en FM | Entre 75 y 86 MHz |
+| CLK1 of the Si5351 | 32.768 kHz clock of the Si4732 |
+| CLK0 of the Si5351 | Oscillator of the mixer (SA612) |
+| GPO 1 of the Si4732 | 1 in AM and SSB, 0 in FM |
+| GPO 2 of the Si4732 | 1 when the mixer is used |
+| Mixer is used | In AM and SSB above 30 MHz, and in FM outside 64 to 108 MHz |
+| Oscillator | Wanted frequency minus the intermediate frequency |
+| Intermediate frequency in AM and SSB | Between 12.3 and 30 MHz, wherever there is less noise |
+| Intermediate frequency in FM | Between 75 and 86 MHz |
 
-La FM angosta de 2 metros y marina se recibe con el chip en modo FM común.
+Narrow FM on 2 meters and marine is received with the chip in normal FM mode.
 
-El módulo Bluetooth (KCX) trabaja por su cuenta: no se conoce ningún cable de datos con el ESP32, así que HamOS 25 solo puede encenderlo y elegir el modo.
+The Bluetooth module (KCX) works on its own: no data line to the ESP32 is known, so HamOS 25 can only turn it on and choose the mode.
 
-## Falta confirmar
+## Still to be confirmed
 
-- El divisor de tensión de la batería. HamOS 25 supone 2.
+- The battery voltage divider. HamOS 25 assumes 2.
 
-## Medido en la radio
+## Measured on the radio
 
-Grabado por USB el 27/12/2026, en 7.074 USB, mirando las dos patas de audio a la vez. Nivel eficaz en pasos del conversor (el tope es 2048).
+Recorded over USB on December 27, 2026, on 7.074 MHz USB, looking at both audio pins at once. RMS level in converter steps (the limit is 2048).
 
-| Volumen | Pata 32 | Pata 39 |
+| Volume | Pin 32 | Pin 39 |
 |---|---|---|
-| 5 | 142 (solo ruido propio) | 6 (nada) |
-| 30 | 152 | 5 (nada) |
-| 42 | 264, limpia | 1370, recortada el 41 % del tiempo |
-| 63 | 1571, recortada el 43 % del tiempo | 1292, recortada |
+| 5 | 142 (only its own noise) | 6 (nothing) |
+| 30 | 152 | 5 (nothing) |
+| 42 | 264, clean | 1370, clipped 41% of the time |
+| 63 | 1571, clipped 43% of the time | 1292, clipped |
 
-Por eso todos los decodificadores usan la pata 32, con el volumen entre 42 y 50.
+That is why all the decoders use pin 32, with the volume between 42 and 50.
 
-El parlante y la pata 32 comparten la misma salida del chip. El 28/12/2026 se probó silenciar solo el canal izquierdo o solo el derecho del Si4732 (propiedad `0x4001`): en los dos casos se calla todo y FT8 deja de recibir. Por eso no se puede cortar el parlante y seguir decodificando.
+The speaker and pin 32 share the same chip output. On December 28, 2026, muting only the left or only the right channel of the Si4732 (property `0x4001`) was tried: in both cases everything goes silent and FT8 stops receiving. That is why the speaker cannot be cut while decoding.
 
-Bajar el volumen sí se puede, pero se pierden mensajes. En un cálculo con el ruido grabado de esta radio y señales reales de FT8 agregadas, de cada 100 mensajes que salen con volumen 46 quedan unos 90 con 38, 70 con 34 y 50 con 30.
+Turning the volume down is possible, but messages are lost. In a calculation with noise recorded from this radio and real FT8 signals added, out of every 100 messages decoded at volume 46, about 90 remain at 38, 70 at 34 and 50 at 30.

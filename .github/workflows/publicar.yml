@@ -26,8 +26,11 @@ jobs:
           v=$(sed -n 's/^#define APP_VERSION "\([0-9.]*\)".*/\1/p' firmware/src/ui/ui.h)
           [ -n "$v" ] || { echo "::error::No encontré APP_VERSION en firmware/src/ui/ui.h"; exit 1; }
           mkdir -p salida
-          awk -v v="$v" '/^## /{en = $2 == v; next} en' CHANGELOG.md | sed '/./,$!d' > salida/cambios.md
-          [ -s salida/cambios.md ] || { echo "::error::Falta la sección '## $v' en CHANGELOG.md"; exit 1; }
+          for l in "" .es; do
+            awk -v v="$v" '/^## /{en = $2 == v; next} en' "CHANGELOG$l.md" | sed '/./,$!d' > "salida/cambios$l.md"
+            [ -s "salida/cambios$l.md" ] || { echo "::error::Falta la sección '## $v' en CHANGELOG$l.md"; exit 1; }
+          done
+          { cat salida/cambios.md; printf '\n---\n\n**Español**\n\n'; cat salida/cambios.es.md; } > salida/notas.md
           echo "version=$v" >> "$GITHUB_OUTPUT"
       - name: Pruebas
         run: sh firmware/test/run.sh
@@ -78,17 +81,19 @@ jobs:
       - name: Publicar la versión si es nueva
         run: |
           if gh release view "v$V" > /dev/null 2>&1; then echo "La versión $V ya está publicada"; exit 0; fi
-          gh release create "v$V" "salida/HamOS25-${V}_ATS25-Ultra.bin" --target "$GITHUB_SHA" --title "HamOS 25 $V" --notes-file salida/cambios.md
+          gh release create "v$V" "salida/HamOS25-${V}_ATS25-Ultra.bin" --target "$GITHUB_SHA" --title "HamOS 25 $V" --notes-file salida/notas.md
       - name: Armar la web con la última versión publicada
         run: |
           mkdir -p sitio/firmware
           cp salida/index.html salida/simulador.html sitio/
           tag=$(gh release view --json tagName --jq .tagName)
           gh release download "$tag" --pattern '*_ATS25-Ultra.bin' --dir sitio/firmware
+          # Los cambios en cada idioma salen de este código. Si la última publicada es otra, sirve lo que diga esa versión.
+          if [ "$tag" != "v$V" ]; then gh release view "$tag" --json body --jq .body | tee salida/cambios.md > salida/cambios.es.md; fi
           cd sitio/firmware
           f=$(ls *.bin)
           jq -n --arg version "${tag#v}" --arg file "$f" --arg sha256 "$(sha256sum "$f" | cut -d' ' -f1)" \
-            --arg notes "$(gh release view "$tag" --json body --jq .body)" '$ARGS.named' > ultima.json
+            --arg notes "$(cat ../../salida/cambios.md)" --arg notes_es "$(cat ../../salida/cambios.es.md)" '$ARGS.named' > ultima.json
           cat ultima.json
       - uses: actions/upload-pages-artifact@v5
         with:

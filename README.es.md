@@ -4,7 +4,7 @@
 
 Firmware libre para la BULOTI ATS25 Ultra, con cascada, medidor de aguja y decodificadores de CW, RTTY, Hell, SSTV, fax, FT8, FT4 y JT65. En español e inglés.
 
-**[Cargar HamOS 25 desde la web](https://pablitous.github.io/HamOS25/)** · [Probar el simulador](https://pablitous.github.io/HamOS25/simulador.html) · [Descargar la última versión](https://github.com/pablitous/HamOS25/releases/latest)
+**[Cargar HamOS 25 desde la web](https://pablitous.github.io/HamOS25/?lang=es)** · [Probar el simulador](https://pablitous.github.io/HamOS25/simulador.html?lang=es) · [Descargar la última versión](https://github.com/pablitous/HamOS25/releases/latest)
 
 | | |
 |---|---|
@@ -19,14 +19,14 @@ Las capturas son de una ATS25 Ultra real, salvo la de SSTV, la lista de decodifi
 
 ## Cargar el firmware
 
-Hace falta Chrome o Edge en una computadora y un cable USB de datos.
+Hace falta Chrome o Edge en una computadora y un cable USB de datos. Los enlaces de este archivo abren la web en español; el idioma se cambia con el botón de arriba a la derecha.
 
-1. Entrá a **https://pablitous.github.io/HamOS25/**.
+1. Entrá a **https://pablitous.github.io/HamOS25/?lang=es**.
 2. Prendé la radio, enchufala por USB y tocá **Conectar la radio**.
 3. Tocá **Hacer el backup**. Al terminar se descarga un `.bin` con la memoria completa. Guardalo en dos lugares, sin cambiarle el nombre, y no lo publiques: puede incluir la activación y claves de Wi-Fi.
 4. Tocá **Cargar HamOS 25** y esperá a que termine sin desenchufar.
 
-Si la radio ya tiene HamOS 25, se conservan los ajustes, las memorias y las redes Wi-Fi. El backup también se carga desde la misma web, para volver al firmware anterior.
+La radio arranca en inglés; para pasarla a español, entrá a **Menu > Language**. Si ya tiene HamOS 25, se conservan el idioma, los ajustes, las memorias y las redes Wi-Fi. El backup también se carga desde la misma web, para volver al firmware anterior.
 
 ## Contenido
 
@@ -36,11 +36,11 @@ Si la radio ya tiene HamOS 25, se conservan los ajustes, las memorias y las rede
 | `web/index.html` | Web de backup, carga de firmware y pantalla de la radio en vivo |
 | `firmware/` | Código en C++ |
 | `docs/` | Datos de la radio y mapa de pines |
-| `CHANGELOG.md` | Cambios de cada versión |
+| `CHANGELOG.es.md` | Cambios de cada versión |
 
 ## Simulador
 
-Abrí el [simulador](https://pablitous.github.io/HamOS25/simulador.html), o `simulador.html` con doble clic. Usa el mismo código de pantalla que la radio, con señales inventadas.
+Abrí el [simulador](https://pablitous.github.io/HamOS25/simulador.html?lang=es), o `simulador.html` con doble clic. Usa el mismo código de pantalla que la radio, con señales inventadas. El archivo abre en inglés; se pasa a español con el botón de arriba o desde el menú de la radio.
 
 ## Más sobre la web
 
@@ -109,7 +109,7 @@ Para otra radio se copia `firmware/src/boards/ats25_ultra.h`, se cambian los pin
 ## Publicar una versión
 
 1. Cambiá `APP_VERSION` en `firmware/src/ui/ui.h`.
-2. Agregá arriba en `CHANGELOG.md` una sección con ese número, por ejemplo `## 0.9`.
+2. Agregá arriba en `CHANGELOG.es.md` una sección con ese número, por ejemplo `## 0.9`, y la misma en inglés en `CHANGELOG.md`.
 3. Subí los cambios a `main`.
 
 GitHub prueba, compila y publica sola: crea la versión con el `.bin` y los cambios, y actualiza la web. Si el número no cambió, compila para comprobar que todo anda y no publica una versión nueva.

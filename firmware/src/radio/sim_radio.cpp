@@ -75,7 +75,7 @@ void SimRadio::status(RadioStatus& s) {
   s.loHz = s.mixer ? abs(hz_ - s.chipHz) : 0;
   if (fm && !s.mixer && cfg_.rds && s_ > .3f) {
     snprintf(s.ps, sizeof s.ps, "FM %d.%d", (int)(hz_ / 1000000), (int)(hz_ / 100000 % 10));
-    snprintf(s.rt, sizeof s.rt, "Emisora simulada de HamOS 25");
+    snprintf(s.rt, sizeof s.rt, "HamOS 25 simulated station");
     s.pty = 10;
     s.stereo = cfg_.stereo && s_ > .5f;
   }
