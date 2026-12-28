@@ -1,0 +1,108 @@
+# Prueba y compila cada cambio. Si APP_VERSION es nueva, publica la versión con el .bin y sus cambios. Después actualiza la web.
+name: Compilar y publicar
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: publicar-${{ github.ref }}
+
+permissions:
+  contents: read
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.datos.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: datos
+        name: Versión y cambios
+        run: |
+          v=$(sed -n 's/^#define APP_VERSION "\([0-9.]*\)".*/\1/p' firmware/src/ui/ui.h)
+          [ -n "$v" ] || { echo "::error::No encontré APP_VERSION en firmware/src/ui/ui.h"; exit 1; }
+          mkdir -p salida
+          awk -v v="$v" '/^## /{en = $2 == v; next} en' CHANGELOG.md | sed '/./,$!d' > salida/cambios.md
+          [ -s salida/cambios.md ] || { echo "::error::Falta la sección '## $v' en CHANGELOG.md"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Pruebas
+        run: sh firmware/test/run.sh
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.platformio
+          key: platformio-${{ hashFiles('firmware/platformio.ini') }}
+      - name: Firmware
+        env:
+          PLATFORMIO_BUILD_FLAGS: -DAPP_URL='"github.com/${{ github.repository }}"'
+        run: |
+          pip install platformio==6.2.0
+          cd firmware
+          pio run
+          cp .pio/build/ats25-ultra/firmware.factory.bin "../salida/HamOS25-${{ steps.datos.outputs.version }}_ATS25-Ultra.bin"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Web
+        run: |
+          cd web
+          npm ci
+          npm run build
+          cp index.html ../simulador.html ../salida/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: salida
+          path: salida
+
+  version:
+    needs: compilar
+    if: github.event_name != 'pull_request' && (github.ref_name == 'main' || github.ref_name == 'master')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      V: ${{ needs.compilar.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: salida
+          path: salida
+      - name: Publicar la versión si es nueva
+        run: |
+          if gh release view "v$V" > /dev/null 2>&1; then echo "La versión $V ya está publicada"; exit 0; fi
+          gh release create "v$V" "salida/HamOS25-${V}_ATS25-Ultra.bin" --target "$GITHUB_SHA" --title "HamOS 25 $V" --notes-file salida/cambios.md
+      - name: Armar la web con la última versión publicada
+        run: |
+          mkdir -p sitio/firmware
+          cp salida/index.html salida/simulador.html sitio/
+          tag=$(gh release view --json tagName --jq .tagName)
+          gh release download "$tag" --pattern '*_ATS25-Ultra.bin' --dir sitio/firmware
+          cd sitio/firmware
+          f=$(ls *.bin)
+          jq -n --arg version "${tag#v}" --arg file "$f" --arg sha256 "$(sha256sum "$f" | cut -d' ' -f1)" \
+            --arg notes "$(gh release view "$tag" --json body --jq .body)" '$ARGS.named' > ultima.json
+          cat ultima.json
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: sitio
+
+  web:
+    needs: version
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.web.outputs.page_url }}
+    steps:
+      - id: web
+        uses: actions/deploy-pages@v5
