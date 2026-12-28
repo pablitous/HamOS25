@@ -7,10 +7,11 @@ Firmware libre para la BULOTI ATS25 Ultra, con cascada, medidor de aguja y decod
 | | |
 |---|---|
 | ![Pantalla principal con la cascada de audio](docs/img/principal.png) | ![Cascada ampliada](docs/img/cascada.png) |
-| ![Mensajes de FT8 recibidos en 40 metros](docs/img/ft8.png) | ![Medidor de aguja](docs/img/aguja.png) |
-| ![Osciloscopio](docs/img/osciloscopio.png) | ![Imagen recibida por SSTV](docs/img/sstv.png) |
-| ![Elección de banda](docs/img/bandas.png) | ![Elección de decodificador](docs/img/decodificadores.png) |
-| ![Menú](docs/img/menu.png) | ![Pantalla de inicio](docs/img/inicio.png) |
+| ![Barrido](docs/img/barrido.png) | ![Mensajes de FT8 recibidos en 40 metros](docs/img/ft8.png) |
+| ![Medidor de aguja](docs/img/aguja.png) | ![Osciloscopio](docs/img/osciloscopio.png) |
+| ![Imagen recibida por SSTV](docs/img/sstv.png) | ![Elección de banda](docs/img/bandas.png) |
+| ![Elección de decodificador](docs/img/decodificadores.png) | ![Menú](docs/img/menu.png) | 
+| ![Menú](docs/img/info.png) | ![Pantalla de inicio](docs/img/inicio.png) |
 
 Las capturas son de una ATS25 Ultra real, salvo la de SSTV, la lista de decodificadores y la pantalla de inicio, que salen del simulador.
 
