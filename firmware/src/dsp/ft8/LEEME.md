@@ -1,0 +1,1 @@
+Tablas, CRC y armado de mensajes de [ft8_lib](https://github.com/kgoba/ft8_lib), de Kārlis Goba, versión `9fec6ca`, licencia MIT. Están sin cambios. El análisis del audio y la corrección de errores son de `../ftx_decoder.cpp`, adaptados a la memoria del ESP32.

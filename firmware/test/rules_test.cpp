@@ -1,0 +1,134 @@
+// Reglas de la interfaz que ya fallaron una vez en la radio real: que no vuelvan a fallar.
+// uso: rules_test [carpeta]   guarda además una imagen .565 de cada pantalla
+#include "test_host.h"
+
+static struct TestRadio : SimRadio { int32_t at = 0; void tune(int32_t hz, Mode m, int f) override { at = hz; SimRadio::tune(hz, m, f); }
+  bool quiet = false, rds = false;
+  void mute(bool q) override { quiet = q; }
+  void status(RadioStatus& s) override { SimRadio::status(s); s.rdsTime = rds; s.hour = 5; s.minute = 30; } } radio;
+static TestHost host;
+static Ui* ui;
+static Img lcd;
+static uint32_t t = 1000;
+static int bad = 0;
+static const char* dir = nullptr;
+
+static void run(int ms) { for (int i = 0; i < ms; i += 16) { t += 16; ui->tick(t, lcd); } }
+static void tap(int x, int y) { ui->tap(x, y); run(100); }
+static void check(bool ok, const char* what) { printf("%s %s\n", ok ? "ok " : "MAL", what); bad += !ok; }
+static std::vector<uint16_t> title() { std::vector<uint16_t> v; for (int y = 0; y < 46; y++) v.insert(v.end(), &lcd.p[y * 480], &lcd.p[y * 480 + 380]); return v; }
+static void shot(const char* name) { if (!dir) return; FILE* f = fopen((std::string(dir) + "/" + name + ".565").c_str(), "wb"); fwrite(lcd.p.data(), 2, lcd.p.size(), f); fclose(f); }
+static void boot() { delete ui; ui = new Ui(radio, host); ui->begin(t); }
+static int32_t hz() { return radio.at; }
+static void close() { tap(430, 20); }
+static void home() { boot(); tap(1, 200); }   // el toque solo saca la pantalla de inicio
+static void menu(int col, int row) { home(); tap(430, 300); tap(60 + 120 * col, 85 + 67 * row); }
+
+int main(int argc, char** argv) {
+  if (argc > 1) dir = argv[1];
+  boot();
+  run(100);
+  auto first = lcd.p;
+  shot("inicio");
+  run(3600);
+  check(lcd.p != first, "la pantalla de inicio se va sola");
+  boot(); run(100);
+  bool same = lcd.p == first;
+  tap(240, 160);
+  check(same && lcd.p != first, "la pantalla de inicio se va al tocar");
+
+  tap(430, 300);
+  auto menuTitle = title();
+  static const char* const NAMES[16] = {"Memorias", "Emisoras", "Busqueda", "Decodificar", "Recepcion", "Sonido", "Pantalla", "Reloj", "Alarmas", "Bluetooth", "Wi-Fi", "Bateria", nullptr, "Idioma", "Equipo", "Informacion"};
+  for (int i = 0; i < 16; i++) {
+    if (!NAMES[i] || i == 13) continue;      // captura e idioma actúan en el momento
+    menu(i % 4, i / 4);
+    bool in = title() != menuTitle;
+    close();
+    char s[80];
+    snprintf(s, sizeof s, "cerrar %s vuelve al menu", NAMES[i]);
+    check(in && title() == menuTitle, s);
+  }
+  home();
+  auto top = title();
+  tap(335, 300);
+  close();
+  check(title() == top, "cerrar Memoria abierta desde la principal vuelve a la principal");
+
+  // Pantalla al reves: se tiene que mandar entera otra vez.
+  menu(2, 1); shot("pantalla");
+  int flips = 0;
+  for (int r = 0; r < 6 && !flips; r++) { size_t b = lcd.sent; tap(388, 72 + 45 * r); if (host.i["flip"]) flips = lcd.sent - b >= 480 * 320 ? 1 : -1; }
+  check(flips == 1, "dar vuelta la pantalla la redibuja entera");
+
+  // Invertir perilla: sintonia y menus.
+  host.i["flip"] = 0; host.i["encrev"] = 0; boot(); tap(1, 200);
+  auto menuTurn = [&] { menu(0, 1); ui->turn(1); run(100); auto v = lcd.p; home(); return v; };
+  int32_t h = hz(); ui->turn(1); run(100); int up = hz() - h; auto m0 = menuTurn();
+  host.i["encrev"] = 1; boot(); tap(1, 200);
+  h = hz(); ui->turn(1); run(100); int down = hz() - h; auto m1 = menuTurn();
+  check(up > 0 && down < 0, "invertir perilla da vuelta la sintonia");
+  check(m0 != m1, "invertir perilla da vuelta los menus");
+  host.i["encrev"] = 0; boot(); tap(1, 200);
+
+  // Wi-Fi: el cambio de estado se ve sin tocar nada.
+  host.wifiCode = "1"; menu(2, 2); run(1200); shot("wifi_conectando"); auto w = lcd.p;
+  host.wifiCode = "2"; run(1200); shot("wifi"); check(lcd.p != w, "el menu Wi-Fi se actualiza solo");
+
+  // Bluetooth: como parlante la radio calla, y no queda asi al volver a prender.
+  menu(1, 2); shot("bt_no"); tap(388, 72); shot("bt_auri");
+  bool tx = host.bt == 1 && !radio.quiet;
+  tap(388, 72); shot("bt_parlante");
+  check(tx && host.bt == 2 && radio.quiet, "bluetooth: auriculares suena, parlante calla la radio");
+  boot(); check(host.bt == 0 && !radio.quiet, "parlante no se recuerda al apagar");
+
+  // Hora: el RDS solo si no hay otra mejor.
+  radio.rds = true; host.clockCode = "3"; run(1000); bool kept = host.utc < 0;
+  host.clockCode = "1"; run(1000); kept = kept && host.utc < 0;
+  host.clockCode = "0"; run(1000); check(kept && host.utc == 330, "el RDS no pisa la hora de internet ni la puesta a mano");
+  radio.rds = false; menu(3, 1); shot("reloj_no"); host.clockCode = "3"; ui->clock(867); run(1200); shot("reloj");
+
+  // FT8: sin hora exacta busca el turno solo; la lista se recorre con la perilla.
+  menu(3, 0); for (int i = 0; i < 5; i++) tap(60, 295);
+  shot("ft8_no");
+  check(hz() == 7074000, "FT8 va a la frecuencia donde se juntan todos");
+  auto empty = lcd.p;
+  auto rows = [&] { return std::vector<uint16_t>(&lcd.p[104 * 480], &lcd.p[272 * 480]); };
+  auto r0 = std::vector<uint16_t>(&empty[104 * 480], &empty[272 * 480]);
+  int secs = 0; while (secs < 200 && rows() == r0) { run(1000); secs++; }
+  run(40000); shot("ft8");
+  printf("    primer mensaje a los %d s\n", secs);
+  check(secs < 200, "FT8 encuentra el turno sin saber la hora");
+  ui->turn(1); run(100);   // el primer giro solo despierta la pantalla
+  auto r1 = rows(); ui->turn(-3); run(200); shot("ft8_viejos"); check(rows() != r1, "la perilla recorre los mensajes");
+  tap(180, 295); check(hz() == 10136000, "Otra banda pasa a la siguiente");
+  tap(60, 295); run(50000); shot("ft4"); check(hz() == 10140000 && rows() != r0, "FT4 recibe mensajes");
+  tap(60, 295); shot("jt65_no"); run(110000); shot("jt65"); check(hz() == 10138000 && rows() != r0, "JT65 recibe mensajes sin saber la hora");
+  ui->turn(1); run(100); close();   // la pantalla se había apagado
+
+  // Cada banda vuelve a su modo: 40 m en LSB aunque se haya usado en USB.
+  home(); tap(50, 300); tap(180, 85); bool lsb = ui->mode() == LSB;
+  ui->remoteMode(USB); run(100); int32_t was = hz();
+  tap(50, 300); tap(420, 170); bool usb = ui->mode() == USB && hz() >= 14000000 && hz() <= 14350000;
+  tap(50, 300); tap(180, 85);
+  check(lsb && usb && ui->mode() == LSB && hz() == was, "la banda vuelve a su modo y a la ultima frecuencia");
+
+  // Bandas: editar el paso, reiniciar, volver a la original.
+  home(); tap(50, 300); shot("bandas");
+  tap(158, 20); shot("bandas_editar"); tap(60, 85); shot("banda");
+  int b = 0; while (strcmp(BANDS[b].name, "49M")) b++;      // la primera de la página que se ve
+  int32_t step = BANDS[b].step;
+  tap(450, 250); run(100);
+  int32_t changed = BANDS[b].step;
+  check(changed != step && host.b.count("bands"), "se cambia el paso de una banda y se guarda");
+  boot(); run(100);
+  check(BANDS[b].step == changed, "el cambio sigue despues de reiniciar");
+  home(); tap(50, 300); tap(158, 20); tap(60, 85); tap(388, 295); shot("banda_original"); tap(388, 295);
+  check(BANDS[b].step == step, "la banda vuelve a la original");
+  home(); tap(50, 300); tap(158, 20); tap(60, 85); tap(450, 250); tap(450, 250);
+  check(BANDS[b].step != step, "se vuelve a cambiar");
+  close(); tap(158, 20); tap(247, 20); tap(247, 20);
+  check(BANDS[b].step == step, "Originales devuelve todas las bandas");
+  printf("%d fallas\n", bad);
+  return bad != 0;
+}

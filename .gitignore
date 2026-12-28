@@ -1,0 +1,14 @@
+# Privado: el backup puede tener la activación y las claves de Wi-Fi. No subir nunca.
+backup/
+capturas/
+*_backup_*
+
+# Las versiones compiladas las publica GitHub
+imagenes/
+*.bin
+
+# Se genera solo
+.pio/
+node_modules/
+firmware/sim/sim.js
+*.o
