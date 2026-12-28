@@ -1,5 +1,13 @@
 # Cambios
 
+## 0.8.1
+
+- Corrige el reinicio al pasar a SSTV y el aviso de falta de memoria con el Wi-Fi apagado. La imagen ocupa menos y siempre queda memoria libre.
+- La batería se mide con la calibración del ESP32. Antes marcaba casi medio volt de menos.
+- Porcentaje de batería en la pantalla principal. Al tocarlo cambia a voltaje; al tocar la hora se abre el reloj.
+- Al mantener apretado el botón del modo, en los decodificadores, se abre la lista para elegir cualquiera.
+- Con el volumen en cero o en mute, el AGC queda quieto para que no se oiga su ruido.
+
 ## 0.8
 
 - El firmware pasa a llamarse HamOS 25. Al actualizar se conservan los ajustes y las memorias.

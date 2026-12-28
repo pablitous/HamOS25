@@ -117,6 +117,7 @@ struct Device : Host {
   volatile int encSteps = 4;
   uint32_t restartAt = 0, wifiAt = 0, retryAt = 0;    // wifiAt: desde cuándo intenta conectarse
 
+  int room() override { return heap_caps_get_free_size(MALLOC_CAP_8BIT); }
   int get(const char* k, int d) override { return p.getInt(k, d); }
   void set(const char* k, int v) override { p.putInt(k, v); }
   bool load(const char* k, void* d, int n) override { return p.getBytesLength(k) == (size_t)n && p.getBytes(k, d, n) == (size_t)n; }
@@ -174,7 +175,13 @@ struct Device : Host {
     }
   }
   float volts() { return adc->batteryMv() * board::BATT_DIVIDER / 1000; }
-  int percent() { float v = (volts() - 3.4f) / (4.12f - 3.4f); return v < 0 ? 0 : v > 1 ? 100 : (int)(v * 100); }
+  int percent() {   // una batería de litio no baja pareja
+    static const float V[] = {3.3f, 3.6f, 3.7f, 3.8f, 3.9f, 4.0f, 4.12f}, P[] = {0, 10, 25, 50, 65, 80, 100};
+    float v = volts();
+    if (v <= V[0]) return 0;
+    for (int i = 1; i < 7; i++) if (v < V[i]) return P[i - 1] + (P[i] - P[i - 1]) * (v - V[i - 1]) / (V[i] - V[i - 1]);
+    return 100;
+  }
 
   void brightness(int pct) override { lcd.setBrightness(pct * 255 / 100); }
   void beep(int ms) override { tone(board::BEEPER, 2200, ms); }
@@ -408,7 +415,7 @@ static void serialWork(uint32_t now) {
         arg[argN] = 0;
         argN = -1;
         if (what == 'A') { int n = sscanf(arg, "%d,%d", &x, &y); if (n > 0) recStart(x, n == 2 ? y : -1); }
-        else if (sscanf(arg, "%d,%d", &x, &y) == 2 && x >= 0 && x < Ui::W && y >= 0 && y < Ui::H) ui->tap(x, y);
+        else if (sscanf(arg, "%d,%d", &x, &y) == 2 && x >= 0 && x < Ui::W && y >= 0 && y < Ui::H) what == 'H' ? ui->hold(x, y) : ui->tap(x, y);
       } else if (argN < (int)sizeof arg - 1 && (isdigit(c) || c == ',')) arg[argN++] = c;
       else argN = -1;
       continue;
@@ -421,7 +428,7 @@ static void serialWork(uint32_t now) {
       case '-': ui->turn(-1); break;
       case 'K': ui->button(true); ui->button(false); break;
       case 'D': ui->openDecoder(DEC_FT8); break;
-      case 'A': case 'P': what = c; argN = 0; break;   // Asegundos,volumen;  Px,y;
+      case 'A': case 'H': case 'P': what = c; argN = 0; break;   // Asegundos,volumen;  Px,y;  Hx,y; toque largo
     }
   }
   if (liveOn && now - liveAt > 3500) liveOn = false;          // se cerró la web o se desenchufó
@@ -495,15 +502,17 @@ void loop() {
     touchAt = now;
     int32_t x, y;
     bool t = lcd.getTouch(&x, &y);
-    if (t && !touched) ui->tap(x, y);
-    touched = t;
+    static int lifted = 0;                               // un corte de un instante no es levantar el dedo
+    lifted = t ? 0 : lifted + 1;
+    if (t && !touched) { touched = true; ui->touch(true, x, y); }
+    else if (touched && lifted > 2) { touched = false; ui->touch(false, 0, 0); }
   }
 
   if (now - second >= 1000) {
     second = now;
     time_t t = time(nullptr);
     ui->clock(t > 86400 * 300 ? (int)(t / 60 % 1440) : -1);
-    ui->battery(host.percent());
+    ui->battery(host.percent(), (int)(host.volts() * 1000));
   }
 
   uint32_t t0 = millis();
@@ -522,6 +531,6 @@ void loop() {
   if (shot && !ui->capturePart(part++, *shot)) { shot->end(); delete shot; shot = nullptr; ui->shotSaved(); }
 
   host.work(now);
-  if (!shot && !recTo && !liveOn && now - report > 10000) { report = now; Serial.printf("dibujo mas largo %u ms, memoria libre %u, minima %u, audio %d por segundo, nivel %d, pata %d\n", (unsigned)slow, (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getMinFreeHeap(), adc->rate(), adc->decoderLevel(), adc->onScope() ? board::SCOPE : board::DECODER); slow = 0; }
+  if (!shot && !recTo && !liveOn && now - report > 10000) { report = now; Serial.printf("dibujo mas largo %u ms, memoria libre %u, minima %u, para datos %u, bloque mayor %u, audio %d por segundo, nivel %d, pata %d\n", (unsigned)slow, (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getMinFreeHeap(), (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT), (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT), adc->rate(), adc->decoderLevel(), adc->onScope() ? board::SCOPE : board::DECODER); slow = 0; }
   delay(1);
 }

@@ -11,7 +11,7 @@
 #include "settings.h"
 
 #define APP_NAME "HamOS 25"
-#define APP_VERSION "0.8"
+#define APP_VERSION "0.8.1"
 #ifndef APP_URL
 #define APP_URL ""                       // dirección del proyecto en la pantalla de inicio: la pone GitHub al compilar
 #endif
@@ -31,11 +31,13 @@ class Ui : TextSink, FtxSink {
   void shotSaved() { flashAt_ = now_ + 140; say(tr(T_SHOT_OK)); }
 
   void tap(int x, int y);
+  void hold(int x, int y);               // toque largo; donde no significa nada vale como uno corto
+  void touch(bool down, int x, int y);   // dedo apoyado o levantado: decide si el toque es corto o largo
   void turn(int d);
   void button(bool down);                // pulsador de la perilla
   void type(char c);                     // teclado de la computadora
   void clock(int utcMinutes) { utc_ = utcMinutes; }   // -1 si no se sabe
-  void battery(int pct) { batt_ = pct; }
+  void battery(int pct, int mv) { batt_ = pct; battMv_ = mv; }
 
   // Control desde la web de la radio
   bool remoteTune(int32_t hz) { wake(); pop_ = NONE; return recall(hz, v().mode, false); }
@@ -52,7 +54,7 @@ class Ui : TextSink, FtxSink {
   static const int MEMORY_BYTES, STATE_BYTES;   // tamaño de lo que se guarda
 
  private:
-  enum Pop : uint8_t { NONE, P_KEY, P_BAND, P_MODE, P_STEP, P_FILTER, P_MENU, P_LANG, P_SCAN, P_MEM, P_STA, P_NET, P_TEXT, P_SET, P_INFO, P_DEC, P_BED };
+  enum Pop : uint8_t { NONE, P_KEY, P_BAND, P_MODE, P_STEP, P_FILTER, P_MENU, P_LANG, P_SCAN, P_MEM, P_STA, P_NET, P_TEXT, P_SET, P_INFO, P_DEC, P_BED, P_DECS };
   enum Panel : uint8_t { AUDIO, BAND, SCOPE, NEEDLE, PANELS };
   enum Knob : uint8_t { TUNE, VOL, SQL };
   enum Scan : uint8_t { S_OFF, S_UP, S_DOWN, S_BAND, S_MEM };
@@ -119,11 +121,15 @@ class Ui : TextSink, FtxSink {
   void decode();
   void setDecoder(Decode d);             // DEC_OFF libera la memoria
   void message(const FtxMessage& m) override;
+  Text noMemory() const { return cfg_[C_WIFI] ? T_NO_MEMORY : T_NO_MEMORY2; }
   bool isFt() const { return dec_ >= DEC_FT8; }
   SlotDecoder* slotDecoder();             // el de dec_, nullptr si no entra en la memoria
   void ftBand(bool next);                // a la frecuencia de FT8, FT4 o JT65 más cercana, o a la siguiente
   const FtxMessage* ftLine(int i) const; // el que va en esa fila, nullptr si no hay
   bool ftAudio(int& level, int& rate);
+  bool holdable(int x, int y) const { return pop_ == P_DEC && y >= 272 && x < 120; }
+  uint32_t pressAt_ = 0;                 // cuándo pasa a ser largo el toque que está en curso
+  bool battV_ = false;                   // al lado de la hora, voltaje en vez de porcentaje
   int ftLevel_ = 0, ftRate_ = 0;         // audio que llega, para mostrarlo mientras no hay mensajes
   uint32_t ftAt_ = 0;
   void drawFtLine(const Rect& r, int i);
@@ -181,7 +187,7 @@ class Ui : TextSink, FtxSink {
   bool splash_ = false, fromMenu_ = false, editBands_ = false, liveFallOk_ = false;
   int bed_ = -1, bedRow_ = 0, liveI_ = 0;
   uint32_t liveLayout_ = 0, liveFall_ = 0, liveFallKey_ = 0, falls_ = 0, liveKey_[MAX_REG];
-  int vol_ = 42, sql_ = 0, sel_ = 0, page_ = 0, spanI_ = 0, utc_ = -1, batt_ = 80, scanI_ = 0, rang_ = -1;
+  int vol_ = 42, sql_ = 0, sel_ = 0, page_ = 0, spanI_ = 0, utc_ = -1, batt_ = 80, battMv_ = 3960, scanI_ = 0, rang_ = -1;
   int32_t scanFrom_ = 0;
   char typed_[64] = "", msg_[64] = "", ssid_[33] = "", label_[24] = "";
   uint32_t msgId_ = 0, shownMsg_ = 0, keepKey_ = 0;

@@ -167,6 +167,7 @@ constexpr const char* LANG_NAMES[LANG_COUNT] = {"Español", "English"};
   X(BEGIN, "Empezar", "Start") \
   X(ALIGN_HINT, "Tocá el borde de la imagen para alinearla", "Tap the edge of the picture to align it") \
   X(NO_MEMORY, "No hay memoria: apagá el Wi-Fi", "Not enough memory: turn Wi-Fi off") \
+  X(NO_MEMORY2, "No hay memoria: reiniciá la radio", "Not enough memory: restart the radio") \
   X(NEEDLE, "Medidor de aguja", "Needle meter") \
   X(FM_FROM, "Comienzo de FM", "FM starts at") \
   X(FM_LOW, "64 MHz", "64 MHz") \

@@ -78,7 +78,7 @@ static const uint8_t GLYPHS[][5] = {   // C Q espacio D E H A M S O 2 5, por col
     {62, 65, 65, 65, 34}, {62, 65, 69, 66, 61}, {0, 0, 0, 0, 0}, {127, 65, 65, 65, 62}, {127, 73, 73, 73, 65}, {127, 8, 8, 8, 127},
     {63, 68, 68, 68, 63}, {127, 32, 24, 32, 127}, {50, 73, 73, 73, 38}, {62, 65, 65, 65, 62}, {49, 67, 69, 73, 49}, {114, 81, 81, 81, 78}};
 static bool letterDot(int n, int col, int row) {   // texto "CQ DE HAMOS25 ", letras de 7 x 7 puntos con el espacio
-  static const uint8_t TEXT[] = {0, 1, 2, 3, 4, 2, 5, 6, 7, 8, 9, 10, 11, 2};
+  static const uint8_t TEXT[] = {0, 1, 2, 3, 4, 2, 5, 6, 7, 9, 8, 10, 11, 2};
   return col > 0 && col < 6 && row >= 0 && row < 7 && GLYPHS[TEXT[n % 14]][col - 1] >> row & 1;
 }
 

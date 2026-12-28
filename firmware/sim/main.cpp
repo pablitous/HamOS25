@@ -69,6 +69,7 @@ EMSCRIPTEN_KEEPALIVE uint32_t* sim_screen() { return screen.px; }
 EMSCRIPTEN_KEEPALIVE uint32_t* sim_shot() { if (!ui.takeShot()) return nullptr; ui.capture(shot); ui.shotSaved(); return shot.px; }
 EMSCRIPTEN_KEEPALIVE uint32_t* sim_full() { ui.capture(check); return check.px; }
 EMSCRIPTEN_KEEPALIVE void sim_tap(int x, int y) { ui.tap(x, y); }
+EMSCRIPTEN_KEEPALIVE void sim_touch(int down, int x, int y) { ui.touch(down, x, y); }
 EMSCRIPTEN_KEEPALIVE void sim_turn(int d) { ui.turn(d); }
 EMSCRIPTEN_KEEPALIVE void sim_button(int d) { ui.button(d); }
 EMSCRIPTEN_KEEPALIVE void sim_type(int c) { ui.type((char)c); }

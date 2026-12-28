@@ -1,6 +1,7 @@
 // Toma el audio del chip por las patas analógicas, sin parar y sin ocupar el procesador (DMA).
 #pragma once
 #include <Arduino.h>
+#include <esp_adc/adc_cali_scheme.h>
 #include <esp_adc/adc_continuous.h>
 #include "../dsp/pace.h"
 #include "../radio/chip_radio.h"
@@ -26,9 +27,10 @@ class AdcAudio : public AudioTap {
   int chargeMv() const { return mv(raw_[3]); }
  private:
   static constexpr int RATE = 32000, RING = 2048, OUT = 4096, REC = 4096;
-  static int mv(float r) { return (int)(r * 3100 / 4095); }
+  int mv(float r) const;
   void add(int ch, int v);
   adc_continuous_handle_t h_ = nullptr;
+  adc_cali_handle_t cal_ = nullptr;
   uint8_t map_[10];
   float raw_[4] = {}, mean_[2] = {2048, 2048}, power_[2] = {};
   RateMeter meter_{RATE};

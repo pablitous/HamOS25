@@ -10,7 +10,8 @@
 #include "../src/ui/ui.h"
 struct TestHost : Host {
   std::string wifiCode = "2", clockCode = "0";
-  int utc = -1, bt = 0;
+  int utc = -1, bt = 0, bytes = 1 << 30;
+  int room() override { return bytes; }
   std::map<std::string, int> i; std::map<std::string, std::string> b;
   int get(const char* k, int d) override { return i.count(k) ? i[k] : d; }
   void set(const char* k, int v) override { i[k] = v; }

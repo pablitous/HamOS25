@@ -55,6 +55,7 @@ void Ui::begin(uint32_t now) {
       ab_ = s.ab; vol_ = clampi(s.vol, 0, MAX_VOL); sql_ = clampi(s.sql, 0, MAX_SQL); panel_ = (Panel)s.panel; big_ = s.big;
     }
   }
+  battV_ = host_.get("battv", 0);
   splash_ = cfg_[C_SPLASH];
   splashAt_ = now + SPLASH_MS;
   memset(lines_, 0, sizeof lines_);
@@ -393,7 +394,7 @@ uint32_t Ui::key(const Region& g) {
     case K_STEP: h(v().step); break;
     case K_AGC: h(cfg_[C_AGC]); break;
     case K_VOL: h(mute_)(knob_)(vol_)(sql_); break;
-    case K_STATUS: { int a, b; localTime(a, b); h(a)(b)(batt_)(cfg_[C_ALARM])(sleepAt_ != 0); break; }
+    case K_STATUS: { int a, b; localTime(a, b); h(a)(b)(batt_)(battV_ ? battMv_ / 10 : -1)(cfg_[C_ALARM])(sleepAt_ != 0); break; }
     case K_VFO: h(ab_)(v().band); break;
     case K_FREQ: h(v().hz)(v().mode)(ab_)(v().band)(cfg_[C_DIGITS]); break;
     case K_SCALE: break;
@@ -639,10 +640,13 @@ void Ui::draw(const Region& g) {
       else snprintf(s, sizeof s, "%02d:%02d", a, b);
       if (cfg_[C_ALARM] || sleepAt_) cv.fill(424, 35, 50, 3, ORANGE);
       cv.text(B18, s, 474, 22, WHITE, RIGHT);
-      cv.fill(382, 15, 28, 14, SOFT);
-      cv.fill(384, 17, 24, 10, BLACK);
-      cv.fill(410, 19, 3, 6, SOFT);
-      cv.fill(384, 17, 24 * batt_ / 100, 10, batt_ > 15 ? GREEN : RED);
+      cv.fill(383, 7, 28, 14, SOFT);
+      cv.fill(385, 9, 24, 10, BLACK);
+      cv.fill(411, 11, 3, 6, SOFT);
+      cv.fill(385, 9, 24 * batt_ / 100, 10, batt_ > 15 ? GREEN : RED);
+      if (battV_) snprintf(s, sizeof s, "%d.%02d V", battMv_ / 1000, battMv_ / 10 % 100);
+      else snprintf(s, sizeof s, "%d %%", batt_);
+      cv.text(R14, s, 398, 32, WHITE, CENTER);
       break;
     }
     case K_VFO:
@@ -705,15 +709,14 @@ void Ui::draw(const Region& g) {
       break;
     }
     case K_DECBTN: {
-      static const char* const D[] = {"", "CW", "RTTY", "Hell", "SSTV", "Fax", "FT8", "FT4", "JT65"};
       const Text t[] = {T_COUNT, isFt() ? T_FT_BAND : dec_ == DEC_FAX ? fax_ && fax_->busy() ? T_STOP : T_BEGIN : T_REVERSE, T_CLEAR, T_CLOSE};
-      button(r, g.i ? tr(t[g.i]) : D[dec_], nullptr, !g.i || (g.i == 1 && dec_ == DEC_RTTY && rtty_.inverted), g.i == 1 && dec_ != DEC_RTTY && !fax_ && !isFt(), false);
+      button(r, g.i ? tr(t[g.i]) : DEC_NAMES[dec_], nullptr, !g.i || (g.i == 1 && dec_ == DEC_RTTY && rtty_.inverted), g.i == 1 && dec_ != DEC_RTTY && !fax_ && !isFt(), false);
       break;
     }
     case K_PIC:
       drawPicture(r);
       if (g.i != 4) break;
-      if (!pic_.h) cv.text(R19, tr(T_NO_MEMORY), 240, r.y + 12, ORANGE, CENTER, 460);
+      if (!pic_.h) cv.text(R19, tr(noMemory()), 240, r.y + 12, ORANGE, CENTER, 460);
       else if (fax_ && pic_.blank) cv.text(R19, tr(T_ALIGN_HINT), 240, r.y + 12, DIM, CENTER, 460);
       break;
     case K_SIDE: drawSide(r); break;
@@ -758,6 +761,7 @@ void Ui::tick(uint32_t now, Sink& out) {
   if (flashAt_ && !before(now, flashAt_)) flashAt_ = 0;
   if (knob_ != TUNE && !before(now, knobAt_)) knob_ = TUNE;
   if (down_ && downAt_ && !before(now, downAt_)) { downAt_ = 0; shot_ = true; }
+  if (pressAt_ && !before(now, pressAt_)) { pressAt_ = 0; hold(60, 295); }
   sweep();
   if (!before(now, nextAt_)) {
     nextAt_ = now + 60;

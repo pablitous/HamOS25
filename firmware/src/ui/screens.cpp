@@ -16,6 +16,7 @@ void Ui::open(Pop p) {
   else if (p == P_BAND) sel_ = v().band;
   else if (p == P_FILTER) sel_ = v().filter;
   else if (p == P_LANG) sel_ = lang;
+  else if (p == P_DECS) sel_ = dec_ - 1;
   else sel_ = 0;
   if (p == P_STEP) for (int i = 0; i < STEP_N; i++) if (STEPS[i] == v().step) sel_ = i;
   pop_ = p;
@@ -35,6 +36,7 @@ void Ui::open(Pop p) {
 void Ui::back() {   // "Cerrar": vuelve al lugar de donde se abrió
   if (pop_ == P_DEC) setDecoder(DEC_OFF);
   Pop p = pop_;
+  if (p == P_DECS) return open(P_DEC);
   Group g = group_;
   if (p == P_SET) { open(g == G_SCAN ? P_SCAN : P_MENU); return; }
   if (p == P_NET || (p == P_TEXT && password_)) { open(P_SET); return; }
@@ -59,6 +61,7 @@ int Ui::count() {
     case P_FILTER: return filterCount(v().mode);
     case P_MENU: return MENU_N;
     case P_LANG: return LANG_COUNT;
+    case P_DECS: return DEC_COUNT - 1;
     case P_SCAN: return 5;
     case P_MEM: { int n = 0; for (Memory& m : mem_) n += m.hz != 0; return n; }
     case P_STA: return STATION_COUNT;
@@ -99,6 +102,7 @@ Ui::Cell Ui::cell(int i) {
     case P_STEP: stepText(c.s, sizeof c.s, STEPS[i]); c.on = v().step == STEPS[i]; return c;
     case P_FILTER: s = FILTERS[v().mode][i]; c.on = v().filter == i; break;
     case P_MENU: s = tr(MENU[i].t); break;
+    case P_DECS: s = DEC_NAMES[i + 1]; c.on = dec_ == i + 1; break;
     case P_LANG: s = LANG_NAMES[i]; c.on = lang == i; break;
     case P_SCAN: s = tr(SCAN_TEXT[i]); break;
     case P_MEM: { int k = memAt(n); if (k < 0) break; s = mem_[k].name; freq(mem_[k].hz); c.on = !erase_ && mem_[k].hz == v().hz; break; }
@@ -127,6 +131,7 @@ void Ui::pick(int i) {
     case P_MODE: if (!remoteMode(i)) return say(tr(T_BAD_MODE)); break;
     case P_STEP: v().step = STEPS[i]; break;
     case P_FILTER: v().filter = i; apply(); break;
+    case P_DECS: dec_ = (Decode)(i + 1); memset(lines_, 0, sizeof lines_); return open(P_DEC);
     case P_LANG: lang = (Lang)i; host_.set("lang", i); break;
     case P_SCAN:
       if (i == 4) { group_ = G_SCAN; return open(P_SET); }
@@ -491,6 +496,20 @@ void Ui::button(bool down) {   // corto: elegir o volumen. Largo: captura.
   down_ = down;
 }
 
+void Ui::hold(int x, int y) {
+  if (dark_ || splash_ || !holdable(x, y)) return tap(x, y);
+  wake();
+  if (cfg_[C_BEEP]) host_.beep(15);
+  setDecoder(DEC_OFF);                   // la lista no necesita la memoria del decodificador
+  open(P_DECS);
+}
+
+void Ui::touch(bool down, int x, int y) {
+  if (down && !dark_ && !ringing_ && holdable(x, y)) { pressAt_ = now_ + 500; inputAt_ = now_; }
+  else if (down) tap(x, y);
+  else if (pressAt_) { pressAt_ = 0; tap(60, 295); }
+}
+
 void Ui::tap(int x, int y) {
   if (wake()) return;
   msgAt_ = 0;   // un toque también cierra el aviso
@@ -587,6 +606,7 @@ void Ui::tap(int x, int y) {
     if (big_) return x >= 436 ? swapVfo() : open(P_KEY);
     if (x < 302) return toggleAgc();
     if (x < 374) return volumeTap();
+    if (x < 420) { battV_ = !battV_; return host_.set("battv", battV_); }   // porcentaje o voltaje
     group_ = G_CLOCK;
     return open(P_SET);
   }
@@ -711,9 +731,11 @@ void Ui::setDecoder(Decode d) {
   decAt_ = now_;
   if (d == DEC_OFF) return;                                   // dec_ queda, para volver al mismo
   dec_ = d;
-  if (d == DEC_SSTV && pic_.begin(SstvDecoder::W, SstvDecoder::H, true) && (sstv_ = new (std::nothrow) SstvDecoder(pic_))) sstv_->reset();
-  if (d == DEC_FAX && pic_.begin(FaxDecoder::W, FaxDecoder::H, false) && (fax_ = new (std::nothrow) FaxDecoder(pic_))) fax_->reset();
-  if (d == DEC_HELL && pic_.begin(HellDecoder::W, HellDecoder::H, false) && (hell_ = new (std::nothrow) HellDecoder(pic_))) hell_->reset();
+  // Siempre tiene que quedar memoria libre: sin ella, cualquier otra parte de la radio puede reiniciarla.
+  auto fits = [&](int bytes) { return host_.room() >= bytes + 20000; };
+  if (d == DEC_SSTV && fits(73000) && pic_.begin(SstvDecoder::W, SstvDecoder::H, true) && (sstv_ = new (std::nothrow) SstvDecoder(pic_))) sstv_->reset();
+  if (d == DEC_FAX && fits(60000) && pic_.begin(FaxDecoder::W, FaxDecoder::H, false) && (fax_ = new (std::nothrow) FaxDecoder(pic_))) fax_->reset();
+  if (d == DEC_HELL && fits(57000) && pic_.begin(HellDecoder::W, HellDecoder::H, false) && (hell_ = new (std::nothrow) HellDecoder(pic_))) hell_->reset();
   if (isFt()) {
     ftCount_ = ftScroll_ = 0;
     ftBand(false);
@@ -730,12 +752,12 @@ static const int32_t FT8_HZ[] = {1840000, 3573000, 5357000, 7074000, 10136000, 1
 SlotDecoder* Ui::slotDecoder() {
   if (dec_ == DEC_JT65) {
     Jt65Decoder* j = new (std::nothrow) Jt65Decoder;
-    if (j && j->begin()) return j;
+    if (j && j->begin() && host_.room() > 12000) return j;
     delete j;
     return nullptr;
   }
   FtxDecoder* f = new (std::nothrow) FtxDecoder;
-  if (f && (f->begin(dec_ == DEC_FT4, false) || f->begin(dec_ == DEC_FT4, true))) return f;
+  for (int small = 0; f && small < 2; small++) if (f->begin(dec_ == DEC_FT4, small) && host_.room() > 12000) return f;
   delete f;
   return nullptr;
 }
@@ -768,7 +790,7 @@ void Ui::drawFtLine(const Rect& r, int i) {
   const FtxMessage* m = ftLine(i);
   int y = r.y + 12;
   if (!m) {
-    if (!ftCount_ && i == 2) cv.text(R19, tr(!ftx_ ? T_NO_MEMORY : ftx_->d->locked() ? T_FT_HINT : T_FT_HINT2), 240, y, ftx_ ? DIM : ORANGE, CENTER, 460);
+    if (!ftCount_ && i == 2) cv.text(R19, tr(!ftx_ ? noMemory() : ftx_->d->locked() ? T_FT_HINT : T_FT_HINT2), 240, y, ftx_ ? DIM : ORANGE, CENTER, 460);
     if (!ftCount_ && ftx_ && ftRate_ && (i == 4 || i == 5)) {   // para saber si el problema es el audio
       char a[56];
       bool low = ftLevel_ < 190, high = ftLevel_ > 1000;   // con el volumen en cero ya hay 140 de ruido propio; el tope es 2048
@@ -800,7 +822,7 @@ void Ui::drawPicture(const Rect& r) {
 void Ui::drawSide(const Rect& r) {   // al costado de la imagen de SSTV
   char s[32];
   int x = r.x + 16;
-  if (!sstv_) return cv.text(R16, tr(T_NO_MEMORY), 240, r.y + 90, ORANGE, CENTER, 460);
+  if (!sstv_) return cv.text(R16, tr(noMemory()), 240, r.y + 90, ORANGE, CENTER, 460);
   bool any = *sstv_->mode();
   cv.text(B22, any ? sstv_->mode() : "SSTV", x, r.y + 30, WHITE, LEFT, r.w - 20);
   cv.text(R16, tr(sstv_->busy() ? T_RECEIVING : any ? T_COMPLETE : T_WAITING), x, r.y + 62, sstv_->busy() ? ORANGE : DIM, LEFT, r.w - 20);
@@ -942,7 +964,7 @@ void Ui::drawHead() {
     else *s = 0;
     cv.text(R16, s, 370, 25, DIM, RIGHT, isFt() ? 220 : 190);
   } else {
-    static const Text T[] = {T_MENU, T_MENU, T_BAND, T_MODE, T_STEP, T_FILTER, T_MENU, T_LANGUAGE, T_SCAN, T_MEMORIES, T_STATIONS, T_PICK_NET, T_MENU, T_MENU, T_MENU, T_MENU, T_EDIT_BAND};
+    static const Text T[] = {T_MENU, T_MENU, T_BAND, T_MODE, T_STEP, T_FILTER, T_MENU, T_LANGUAGE, T_SCAN, T_MEMORIES, T_STATIONS, T_PICK_NET, T_MENU, T_MENU, T_MENU, T_MENU, T_EDIT_BAND, T_DECODE};
     Text t = pop_ == P_SET ? GROUP_NAMES[group_] : pop_ == P_INFO ? INFO_TEXT[page_] : T[pop_];
     bool mem = pop_ == P_MEM || pop_ == P_BAND;
     cv.text(mem ? B18 : B22, tr(t), 12, 25, WHITE, LEFT, mem ? 100 : pages() > 1 ? 215 : 360);

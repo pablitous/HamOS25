@@ -192,11 +192,7 @@ void SstvDecoder::emit(int y, const uint8_t rgb[][3]) {
   if (end <= r) end = r + 1;
   for (; r < end && r < H; r++) {
     bool again = r == lastRow_;                               // dos líneas en la misma fila: se promedian
-    for (int x = 0; x < W; x++) {
-      uint16_t c = (rgb[x][0] >> 3) << 11 | (rgb[x][1] >> 2) << 5 | rgb[x][2] >> 3;
-      if (again) { uint16_t o = pic_.get(x, r); c = (c & o) + (((c ^ o) & 0xF7DE) >> 1); }
-      pic_.set(x, r, c);
-    }
+    pic_.setRow(r, rgb, again);
     lastRow_ = r;
     pic_.touch(r);
   }

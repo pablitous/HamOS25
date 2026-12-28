@@ -37,6 +37,8 @@ class ChipRadio : public Radio {
   bool powerFor(const Want& w);
   void setFilter(const Want& w);
   void setConfig(const Want& w);
+  void setAgc(const Want& w);
+  static bool muted(const Want& w) { return w.mute || !w.vol; }
   void setFrequency(const Want& w, int32_t hz, bool probe);
   void pickIf(const Want& w);
   void silence(bool on);

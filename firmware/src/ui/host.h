@@ -15,6 +15,7 @@ enum Fact : uint8_t { FACT_MODEL, FACT_MAKER, FACT_PARTS, FACT_SERIAL, FACT_BUIL
 // FACT_RTC: nombre del reloj con pila, vacío si la radio no tiene.
 struct Host {
   // Se recuerda al apagar.
+  virtual int room() { return 1 << 30; }                        // bytes libres
   virtual int get(const char* key, int def) = 0;
   virtual void set(const char* key, int v) = 0;
   virtual bool load(const char* key, void* p, int n) = 0;

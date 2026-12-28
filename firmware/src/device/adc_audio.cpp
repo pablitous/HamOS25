@@ -21,6 +21,12 @@ bool AdcAudio::begin(int scopePin, int decoderPin, int battPin, int chargePin) {
     p[i].unit = ADC_UNIT_1;
     p[i].bit_width = 12;
   }
+  adc_cali_line_fitting_config_t k = {};
+  k.unit_id = ADC_UNIT_1;
+  k.atten = ADC_ATTEN_DB_12;
+  k.bitwidth = ADC_BITWIDTH_12;
+  k.default_vref = 1100;                                // para los ESP32 que no traen el valor de fábrica
+  if (adc_cali_create_scheme_line_fitting(&k, &cal_) != ESP_OK) cal_ = nullptr;
   adc_continuous_config_t c = {};
   c.pattern_num = 4;
   c.adc_pattern = p;
@@ -28,6 +34,12 @@ bool AdcAudio::begin(int scopePin, int decoderPin, int battPin, int chargePin) {
   c.conv_mode = ADC_CONV_SINGLE_UNIT_1;
   c.format = ADC_DIGI_OUTPUT_FORMAT_TYPE1;
   return adc_continuous_config(h_, &c) == ESP_OK && adc_continuous_start(h_) == ESP_OK;
+}
+
+int AdcAudio::mv(float r) const {   // el conversor del ESP32 no arranca en cero: con una regla de tres da medio volt de menos en la batería
+  int v = 0;
+  if (r < 1) return 0;
+  return cal_ && adc_cali_raw_to_voltage(cal_, (int)r, &v) == ESP_OK ? v : (int)(142 + r * 0.806f);
 }
 
 void AdcAudio::add(int ch, int v) {

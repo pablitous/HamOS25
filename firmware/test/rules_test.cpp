@@ -4,6 +4,8 @@
 
 static struct TestRadio : SimRadio { int32_t at = 0; void tune(int32_t hz, Mode m, int f) override { at = hz; SimRadio::tune(hz, m, f); }
   bool quiet = false, rds = false;
+  Decode dec = DEC_OFF;
+  void decoding(Decode d) override { dec = d; SimRadio::decoding(d); }
   void mute(bool q) override { quiet = q; }
   void status(RadioStatus& s) override { SimRadio::status(s); s.rdsTime = rds; s.hour = 5; s.minute = 30; } } radio;
 static TestHost host;
@@ -51,6 +53,39 @@ int main(int argc, char** argv) {
   }
   home();
   auto top = title();
+  auto corner = [] { std::vector<uint16_t> v; for (int y = 0; y < 44; y++) v.insert(v.end(), &lcd.p[y * 480 + 376], &lcd.p[y * 480 + 420]); return v; };
+  ui->battery(63, 3870); run(100);
+  auto pct = corner();
+  shot("bateria");
+  tap(398, 20); shot("bateria_v");
+  check(title() == top && corner() != pct, "tocar la bateria cambia a voltaje sin salir de la pantalla");
+  home(); ui->battery(63, 3870); run(100);
+  check(corner() != pct, "el voltaje queda elegido al reiniciar");
+  tap(398, 20);
+  check(corner() == pct, "tocar otra vez vuelve al porcentaje");
+  tap(450, 20);
+  check(title() != top, "tocar la hora abre el reloj");
+  home();
+
+  // Sin memoria de sobra, la imagen no se abre: si la ocupa toda, la radio se reinicia.
+  auto open = [](Decode d) { for (int i = 0; i < 8 && radio.dec != d; i++) tap(60, 295); };
+  menu(3, 0);
+  Decode before = radio.dec;
+  open(DEC_HELL); host.bytes = 80000; open(DEC_SSTV);
+  auto few = lcd.p;
+  shot("sstv_no");
+  open(DEC_HELL); host.bytes = 1 << 30; open(DEC_SSTV);
+  check(radio.dec == DEC_SSTV && few != lcd.p, "sin memoria de sobra SSTV avisa en vez de abrirse");
+  // El boton del modo: corto pasa al siguiente, largo abre la lista.
+  Decode sstv = radio.dec;
+  ui->touch(true, 60, 295); run(200); bool waits = radio.dec == sstv; ui->touch(false, 0, 0); run(100);
+  check(waits && radio.dec == sstv + 1, "toque corto en el modo: pasa al siguiente al soltar");
+  ui->touch(true, 60, 295); run(700); shot("decos"); auto list = lcd.p; bool freed = radio.dec == DEC_OFF; ui->touch(false, 0, 0); run(100);
+  check(freed && lcd.p == list, "toque largo en el modo: abre la lista y no cambia al soltar");
+  tap(240, 175); check(radio.dec == DEC_FAX, "elegir en la lista abre ese decodificador");
+  ui->hold(60, 295); run(100); close(); check(radio.dec == DEC_FAX, "cerrar la lista vuelve al mismo");
+  open(before);
+  home();
   tap(335, 300);
   close();
   check(title() == top, "cerrar Memoria abierta desde la principal vuelve a la principal");
@@ -102,8 +137,13 @@ int main(int argc, char** argv) {
   ui->turn(1); run(100);   // el primer giro solo despierta la pantalla
   auto r1 = rows(); ui->turn(-3); run(200); shot("ft8_viejos"); check(rows() != r1, "la perilla recorre los mensajes");
   tap(180, 295); check(hz() == 10136000, "Otra banda pasa a la siguiente");
-  tap(60, 295); run(50000); shot("ft4"); check(hz() == 10140000 && rows() != r0, "FT4 recibe mensajes");
-  tap(60, 295); shot("jt65_no"); run(110000); shot("jt65"); check(hz() == 10138000 && rows() != r0, "JT65 recibe mensajes sin saber la hora");
+  tap(60, 295); secs = 0; while (secs < 120 && rows() == r0) { run(1000); secs++; }   // también busca el turno
+  printf("    primer mensaje de FT4 a los %d s\n", secs);
+  run(20000); shot("ft4"); check(hz() == 10140000 && secs < 120, "FT4 recibe mensajes");
+  ui->turn(1); run(100);   // la pantalla se pudo haber apagado
+  tap(60, 295); shot("jt65_no"); r0 = rows(); secs = 0; while (secs < 200 && rows() == r0) { run(1000); secs++; }
+  printf("    primer mensaje de JT65 a los %d s\n", secs);
+  run(20000); shot("jt65"); check(hz() == 10138000 && secs < 200, "JT65 recibe mensajes sin saber la hora");
   ui->turn(1); run(100); close();   // la pantalla se había apagado
 
   // Cada banda vuelve a su modo: 40 m en LSB aunque se haya usado en USB.

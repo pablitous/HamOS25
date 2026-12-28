@@ -65,7 +65,13 @@ void ChipRadio::setConfig(const Want& w) {
     chip_.property(0x3103, c.avc * 340);
     chip_.property(0x3302, c.softMute);
   }
-  bool automatic = c.agc && !c.att;
+  setAgc(w);
+}
+
+// Con el volumen en cero o en mute el AGC queda quieto: sus cambios de ganancia se oyen aunque el chip esté en silencio.
+void ChipRadio::setAgc(const Want& w) {
+  const RxConfig& c = w.cfg;
+  bool automatic = c.agc && !c.att && !muted(w);
   chip_.agc(automatic, w.mode == FM && c.att > 26 ? 26 : c.att);
 }
 
@@ -123,7 +129,7 @@ void ChipRadio::measure(const Want& w) {
   level_ = toLevel(q.rssi, w.mode);
   if (w.sql && !quiet_ && q.rssi < w.sql) quiet_ = true;
   if (!w.sql || q.rssi >= w.sql + 2) quiet_ = false;
-  silence(quiet_ || w.mute);
+  silence(quiet_ || muted(w));
   L l(mx_);
   pub_.rssi = q.rssi;
   pub_.snr = q.snr;
@@ -230,6 +236,7 @@ void ChipRadio::work() {
       measuredAt_ = 0;
     }
     if (w.vol != have_.vol) chip_.property(0x4000, w.vol);
+    if (muted(w) != muted(have_)) setAgc(w);
     have_ = w;
     if (!measuredAt_ || now - measuredAt_ >= 100) { measuredAt_ = now ? now : 1; measure(w); }
     if (w.mode == FM && w.cfg.rds && !mixer_ && now - rdsAt_ >= 40) { rdsAt_ = now; readRds(); }

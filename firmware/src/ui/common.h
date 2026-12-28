@@ -42,3 +42,4 @@ inline void listGrid(int n, int& cols, int& rows, int& h) {
   h = (Ui::H - 50) / (rows ? rows : 1);
   if (h > 84) h = 84;
 }
+static const char* const DEC_NAMES[DEC_COUNT] = {"", "CW", "RTTY", "Hell", "SSTV", "Fax", "FT8", "FT4", "JT65"};
