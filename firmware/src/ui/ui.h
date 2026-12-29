@@ -11,7 +11,7 @@
 #include "settings.h"
 
 #define APP_NAME "HamOS 25"
-#define APP_VERSION "0.8.4"
+#define APP_VERSION "0.8.5"
 #ifndef APP_URL
 #define APP_URL ""                       // dirección del proyecto en la pantalla de inicio: la pone GitHub al compilar
 #endif
@@ -51,7 +51,7 @@ class Ui : TextSink, FtxSink {
   int volume() const { return vol_; }
   const RadioStatus& status() const { return st_; }
   Canvas cv;
-  static const int MEMORY_BYTES, STATE_BYTES;   // tamaño de lo que se guarda
+  static const int MEMORY_BYTES, STATE_BYTES, OLD_STATE_BYTES;   // tamaño de lo que se guarda
 
  private:
   enum Pop : uint8_t { NONE, P_KEY, P_BAND, P_MODE, P_STEP, P_FILTER, P_MENU, P_LANG, P_SCAN, P_MEM, P_STA, P_NET, P_TEXT, P_SET, P_INFO, P_DEC, P_BED, P_DECS, P_FTS };
@@ -64,7 +64,10 @@ class Ui : TextSink, FtxSink {
   struct Vfo { int32_t hz, step; uint8_t band; Mode mode; uint8_t filter, pad; };
   struct Memory { int32_t hz, step; Mode mode; uint8_t filter; char name[14]; };
   struct Cell { char s[24]; char sub[20]; bool on, dim; };
-  struct Saved { uint32_t size; Vfo vfo[2]; int32_t last[BAND_COUNT]; Mode mode[BAND_COUNT]; uint8_t ab, vol, sql, panel, big; };
+  template <int N> struct SavedFor { uint32_t size; Vfo vfo[2]; int32_t last[N]; Mode mode[N]; uint8_t ab, vol, sql, panel, big; };
+  using Saved = SavedFor<BAND_COUNT>;
+  using OldSaved = SavedFor<OLD_BAND_COUNT>;
+  bool loadState(Saved& s);
 
   Vfo& v() { return vfo_[ab_]; }
   const Band& band() { return BANDS[v().band]; }

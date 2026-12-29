@@ -16,12 +16,14 @@ inline int audioKHz(Mode m, int32_t hz, int filter) { return narrowFm(m, hz, fil
 bool modeFits(Mode m, int32_t hz);                 // si la radio puede recibir ese modo en esa frecuencia
 
 struct Band { const char* name; Mode mode; int32_t min, max, step; bool mixer; };   // Hz
-constexpr int BAND_COUNT = 36;
+constexpr int BAND_COUNT = 37, OLD_BAND_COUNT = 36;   // new bands go at the end: saved settings use the position. OLD: up to 0.8.4
+constexpr int BAND_MARINE = 34, BAND_UHF = 36;
 extern Band BANDS[BAND_COUNT];                     // las que se usan: las originales con los cambios de la persona
 struct BandEdit { int32_t min = 0, max = 0, step = 0; char name[6] = ""; Mode mode = FM; uint8_t used = 0; };
 extern BandEdit BAND_EDITS[BAND_COUNT];            // se guarda tal cual
-constexpr int32_t HZ_MIN = 149000, HZ_MAX = 280000000;
+constexpr int32_t HZ_MIN = 149000, HZ_MAX = 470000000;
 void buildBands(bool fm64, bool step9);
+int32_t firstHz(int band);                         // where a band starts until it is used
 
 struct RxConfig {   // ajustes de recepción
   bool agc = true, lna = true, stereo = true, rds = true, deemph75 = true;

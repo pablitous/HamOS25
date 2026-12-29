@@ -211,7 +211,7 @@ void Ui::enter(int mul) {
     sel_ = bedRow_;
     return;
   }
-  if (f > 300e6 || !recall((int32_t)(f / 10 + 0.5) * 10, v().mode, false)) return say(tr(T_OUT_OF_RANGE));
+  if (f > HZ_MAX || !recall((int32_t)(f / 10 + 0.5) * 10, v().mode, false)) return say(tr(T_OUT_OF_RANGE));
   pop_ = NONE;
 }
 

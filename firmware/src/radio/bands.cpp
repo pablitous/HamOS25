@@ -33,7 +33,8 @@ static const Band ORIGINAL[BAND_COUNT] = {
     {"CB", AM, 26105 K, 27985 K, 10 K, false},     {"10M", USB, 28000 K, 29700 K, 1 K, false},
     {"HF", AM, 149 K, 30000 K, 5 K, false},        {"6M", USB, 50000 K, 54000 K, 1 K, true},
     {"AIR", AM, 118000 K, 137000 K, 25 K, true},   {"2M", FM, 144000 K, 148000 K, 12500, true},
-    {"MAR", FM, 156000 K, 174000 K, 12500, true},  {"VHF", AM, 30000 K, 280000 K, 25 K, true}};
+    {"MAR", FM, 156000 K, 174000 K, 25 K, true},   {"VHF", AM, 30000 K, 280000 K, 25 K, true},
+    {"UHF", FM, 400000 K, 470000 K, 12500, true}};
 
 Band BANDS[BAND_COUNT];
 BandEdit BAND_EDITS[BAND_COUNT];
@@ -49,4 +50,10 @@ void buildBands(bool fm64, bool step9) {
     if (!ok) { e = BandEdit(); continue; }
     b.name = e.name; b.mode = e.mode; b.min = e.min; b.max = e.max; b.step = e.step;
   }
+}
+
+int32_t firstHz(int i) {
+  const Band& b = BANDS[i];
+  int32_t hz = i == BAND_MARINE ? 156800000 : i == BAND_UHF ? 435000000 : 0;   // marine channel 16; middle of 70 cm
+  return hz >= b.min && hz <= b.max ? hz : b.min + (int32_t)((b.max - b.min) * 0.4f / b.step + 0.5f) * b.step;
 }

@@ -313,7 +313,8 @@ static void webSet() {
   ok ? webState() : server.send(400, "text/plain", "no");
 }
 // Ajustes y memorias en un archivo de texto. No lleva las claves de Wi-Fi.
-static const struct { const char* key; size_t size; } BLOBS[] = {{"mem", (size_t)Ui::MEMORY_BYTES}, {"state", (size_t)Ui::STATE_BYTES}, {"bands", sizeof BAND_EDITS}, {"touch", 16}};
+static const struct { const char* key; size_t size, old; } BLOBS[] = {   // old: size in files from versions up to 0.8.4
+  {"mem", (size_t)Ui::MEMORY_BYTES, 0}, {"state", (size_t)Ui::STATE_BYTES, (size_t)Ui::OLD_STATE_BYTES}, {"bands", sizeof BAND_EDITS, OLD_BAND_COUNT * sizeof(BandEdit)}, {"touch", 16, 0}};
 static void webSave() {
   String s = "HamOS25 1\n";
   for (const Setting& c : SETTING) if (*c.key) s += String(c.key) + "=" + host.p.getInt(c.key, c.def) + "\n";
@@ -345,7 +346,7 @@ static void webLoad() {
       for (auto& it : BLOBS) {
         const char* b = it.key;
         size_t n = v.length() / 2;
-        if (k != b || n != it.size) continue;   // de otra versión: se saltea
+        if (k != b || !n || (n != it.size && n != it.old)) continue;   // de otra versión: se saltea
         std::unique_ptr<uint8_t[]> d(new uint8_t[n]);
         for (size_t i = 0; i < n; i++) { char h[3] = {v[i * 2], v[i * 2 + 1], 0}; d[i] = strtol(h, nullptr, 16); }
         host.p.putBytes(b, d.get(), n);

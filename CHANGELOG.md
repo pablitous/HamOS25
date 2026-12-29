@@ -2,6 +2,13 @@
 
 **English** · [Español](CHANGELOG.es.md)
 
+## 0.8.5
+
+- New **UHF** band, from 400 to 470 MHz in NFM, with 12.5 kHz steps. It is less sensitive than the other bands, and strong signals from around 120 and 160 MHz may slip in.
+- The marine band (**MAR**) starts on channel 16, 156.800 MHz, and the knob moves one channel at a time, in 25 kHz steps.
+- On 2 meters, marine and UHF the frequency shows three decimals: 156.825 used to appear as 156.82.
+- Settings, memories and band changes are kept when updating. Going back to an earlier version erases the band changes and the last frequencies.
+
 ## 0.8.4
 
 - Fixes FM reception on 2 meters and marine: the signal came in but the voice was almost silent. It is now received as narrow FM and the screen shows **NFM**. It works on any FM frequency outside 64 to 108 MHz with the filter on AUTO; choosing another filter goes back to wide FM.

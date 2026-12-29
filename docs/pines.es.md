@@ -74,6 +74,8 @@ La FM angosta de 2 metros y marina (en pantalla, NFM) se recibe con el chip en m
 
 HamOS 25 hace lo mismo a 9 kHz, que fue donde mejor se entendió la voz en esa prueba. Otros modelos con H-RADIO tienen un segundo mezclador para NFM; en este, esa opción está guardada como desactivada.
 
+La banda UHF (400 a 470 MHz) es un agregado de HamOS 25. Cuando el mezclador necesita más de 220 MHz, el Si5351 se pone a un tercio de esa frecuencia y la mezcla la hace su tercera armónica: para 435 MHz, 138,6 MHz. La fundamental también mezcla, así que pueden oírse señales 19,25 MHz por encima y por debajo de ella.
+
 El módulo Bluetooth (KCX) trabaja por su cuenta: no se conoce ningún cable de datos con el ESP32, así que HamOS 25 solo puede encenderlo y elegir el modo.
 
 ## Falta confirmar

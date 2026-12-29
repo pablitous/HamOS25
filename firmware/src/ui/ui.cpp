@@ -28,23 +28,39 @@ void Ui::palette() {
   }
 }
 
-const int Ui::MEMORY_BYTES = sizeof(Ui::mem_), Ui::STATE_BYTES = sizeof(Ui::Saved);
+const int Ui::MEMORY_BYTES = sizeof(Ui::mem_), Ui::STATE_BYTES = sizeof(Ui::Saved), Ui::OLD_STATE_BYTES = sizeof(Ui::OldSaved);
+
+// True if the radio was used before. What versions up to 0.8.4 saved has fewer bands: it is kept and the new ones are added.
+bool Ui::loadState(Saved& s) {
+  memset(&s, 0, sizeof s);
+  if (host_.load("state", &s, sizeof s)) return true;
+  memset(&s, 0, sizeof s);
+  OldSaved o;
+  if (!host_.load("state", &o, sizeof o)) return false;
+  if (o.size != sizeof o) return true;
+  s.size = sizeof s;
+  memcpy(s.vfo, o.vfo, sizeof s.vfo);
+  for (int i = 0; i < BAND_COUNT; i++) { s.last[i] = i < OLD_BAND_COUNT ? o.last[i] : firstHz(i); s.mode[i] = i < OLD_BAND_COUNT ? o.mode[i] : BANDS[i].mode; }
+  if (s.last[BAND_MARINE] == 163200000) s.last[BAND_MARINE] = firstHz(BAND_MARINE);   // never used: it started off the marine channels
+  s.ab = o.ab; s.vol = o.vol; s.sql = o.sql; s.panel = o.panel; s.big = o.big;
+  return true;
+}
 
 void Ui::begin(uint32_t now) {
   now_ = nextAt_ = inputAt_ = now;
   for (int i = 0; i < CFG_COUNT; i++) cfg_[i] = *SETTING[i].key ? clampi(host_.get(SETTING[i].key, SETTING[i].def), SETTING[i].min, SETTING[i].max) : SETTING[i].def;
-  if (!host_.load("bands", BAND_EDITS, sizeof BAND_EDITS)) for (BandEdit& e : BAND_EDITS) e = BandEdit();
-  limits();
-  for (int i = 0; i < BAND_COUNT; i++) {
-    const Band& b = BANDS[i];
-    last_[i] = b.min + (int32_t)((b.max - b.min) * 0.4f / b.step + 0.5f) * b.step;
+  if (!host_.load("bands", BAND_EDITS, sizeof BAND_EDITS)) {
+    for (BandEdit& e : BAND_EDITS) e = BandEdit();
+    host_.load("bands", BAND_EDITS, OLD_BAND_COUNT * sizeof(BandEdit));   // saved by a version up to 0.8.4
   }
+  limits();
+  for (int i = 0; i < BAND_COUNT; i++) last_[i] = firstHz(i);
   vfo_[0] = {7237500, 500, 13, LSB, 3, 0};
   vfo_[1] = {95900000, 100000, 0, FM, 0, 0};
   if (!host_.load("mem", mem_, sizeof mem_)) memset(mem_, 0, sizeof mem_);
   for (Memory& m : mem_) if (m.mode >= MODE_COUNT || m.filter >= filterCount(m.mode) || m.step <= 0) m.hz = 0;
   Saved s;
-  bool used = host_.load("state", &s, sizeof s);
+  bool used = loadState(s);
   // Una radio nueva arranca en inglés. Hasta la 0.8.2 era en español y solo se guardaba al cambiarlo: si ya se usó y no hay nada guardado, sigue en español.
   int l = host_.get("lang", -1);
   if (l < 0) host_.set("lang", l = used ? ES : EN);
@@ -506,7 +522,8 @@ void Ui::button(const Rect& g, const char* s, const char* sub, bool on, bool dim
 
 void Ui::freqText(char* o) {
   int32_t hz = v().hz;
-  if (v().mode == FM) snprintf(o, 16, "%d.%02d", (int)(hz / 1000000), (int)(hz / 10000 % 100));
+  if (v().mode == FM && hz >= 64000000 && hz <= 108000000) snprintf(o, 16, "%d.%02d", (int)(hz / 1000000), (int)(hz / 10000 % 100));
+  else if (v().mode == FM) snprintf(o, 16, "%d.%03d", (int)(hz / 1000000), (int)(hz / 1000 % 1000));   // channels are 25 or 12.5 kHz apart
   else if (hz >= 1000000) snprintf(o, 16, "%d.%03d.%02d", (int)(hz / 1000000), (int)(hz / 1000 % 1000), (int)(hz / 10 % 100));
   else snprintf(o, 16, "%d.%02d", (int)(hz / 1000), (int)(hz / 10 % 100));
 }

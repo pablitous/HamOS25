@@ -14,7 +14,7 @@ const L=(en,es)=>S.lang===0?es:en;
 const texts=()=>{if(S.lang===shown)return;shown=S.lang;document.documentElement.lang=L('en','es');
 document.querySelectorAll('[data-es]').forEach(e=>{e.dataset.en=e.dataset.en||e.textContent;e.textContent=L(e.dataset.en,e.dataset.es)});
 document.querySelectorAll('[data-es-label]').forEach(e=>{e.dataset.en=e.dataset.en||e.getAttribute('aria-label');e.setAttribute('aria-label',L(e.dataset.en,e.dataset.esLabel))})};
-const show=s=>{S=s;texts();$('f').textContent=s.mode==0?(s.hz/1e6).toFixed(2):(s.hz/1e3).toFixed(2);$('i').textContent=[s.mode==0?'MHz':'kHz',s.name,s.rssi+' dBµV',s.snr+' dB',L('battery '+s.batt+'%','batería '+s.batt+' %')].filter(Boolean).join(' · ');[...$('m').children].forEach((b,i)=>b.className=i==s.mode?'on':'');if(document.activeElement!=$('v'))$('v').value=s.vol};
+const show=s=>{S=s;texts();$('f').textContent=s.mode==0?(s.hz/1e6).toFixed(s.hz>=64e6&&s.hz<=108e6?2:3):(s.hz/1e3).toFixed(2);$('i').textContent=[s.mode==0?'MHz':'kHz',s.name,s.rssi+' dBµV',s.snr+' dB',L('battery '+s.batt+'%','batería '+s.batt+' %')].filter(Boolean).join(' · ');[...$('m').children].forEach((b,i)=>b.className=i==s.mode?'on':'');if(document.activeElement!=$('v'))$('v').value=s.vol};
 const set=async o=>{const r=await fetch('/set',{method:'POST',body:new URLSearchParams(o)});r.ok?show(await r.json()):$('i').textContent=L('The radio cannot tune there','La radio no puede ir ahí')};
 M.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>set({mode:i});$('m').append(b)});
 [-10,-1,1,10].forEach(d=>{const b=document.createElement('button');b.textContent=(d>0?'+':'−')+Math.abs(d);b.onclick=()=>set({hz:S.hz+d*(S.mode==0?100000:1000)});$('s').append(b)});

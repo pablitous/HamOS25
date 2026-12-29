@@ -189,6 +189,27 @@ int main(int argc, char** argv) {
   check(!strcmp(modeName(FM, 95900000, 0), "FM") && !strcmp(modeName(FM, 148000000, 4), "FM") && !strcmp(modeName(FM, 137100000, 0), "FM"), "broadcast FM, a chosen filter and satellites stay in FM");
   { char st[16]; stepText(st, sizeof st, 12500); check(!strcmp(st, "12.5 kHz"), "the 12.5 kHz step is shown in full"); }
 
+  {   // new bands: what 0.8.4 saved is kept
+    struct { uint32_t size; struct { int32_t hz, step; uint8_t band, mode, filter, pad; } vfo[2]; int32_t last[36]; uint8_t mode[36], ab, vol, sql, panel, big; } o;
+    memset(&o, 0, sizeof o);
+    o.size = sizeof o; o.vfo[0] = {7100000, 1000, 13, LSB, 3, 0}; o.vfo[1] = {148000000, 12500, 33, FM, 0, 0}; o.ab = 1; o.vol = 41;
+    for (int i = 0; i < 36; i++) o.last[i] = BANDS[i].min;
+    o.last[33] = 145500000; o.last[34] = 163200000;
+    BandEdit e[36]; e[33].min = 140000000; e[33].max = 150000000; e[33].step = 5000; e[33].mode = FM; e[33].used = 1; strcpy(e[33].name, "HAM");
+    TestHost up; up.i["lang"] = EN; up.b["state"] = std::string((char*)&o, sizeof o); up.b["bands"] = std::string((char*)e, sizeof e);
+    Ui u(radio, up); u.begin(t);
+    check((int)sizeof o == Ui::OLD_STATE_BYTES && u.hz() == 148000000 && u.volume() == 41 && !strcmp(BANDS[33].name, "HAM"), "updating from 0.8.4 keeps the frequency, the volume and the edited bands");
+    Ui* was = ui; ui = &u;
+    tap(1, 200); tap(50, 300); tap(300, 219);   // opens on the page of the current band, which also has MAR
+    int32_t marine = u.hz(); u.turn(1); run(100);
+    check(marine == 156800000 && u.hz() == 156825000, "the marine band starts on channel 16 and moves by channels");
+    shot("marina"); tap(50, 300); tap(360, 20); shot("bandas_uhf"); tap(60, 85); shot("uhf");
+    check(u.hz() == 435000000 && u.mode() == FM && !strcmp(modeName(u.mode(), u.hz(), 0), "NFM"), "the UHF band is the last one and opens in NFM");
+    check(u.remoteTune(148000000) && !u.remoteTune(350000000) && u.hz() == 148000000 && u.remoteTune(446006250) && u.hz() == 446006250, "typing a UHF frequency goes to its band");
+    run(6000); check((int)up.b["state"].size() == Ui::STATE_BYTES, "it is saved in the new format");
+    ui = was;
+  }
+
   {   // idioma: al final, porque cambia el de todas las pantallas
     TestHost fresh; Ui a(radio, fresh); a.begin(t);
     check(lang == EN && fresh.i["lang"] == EN, "una radio nueva arranca en ingles y lo guarda");

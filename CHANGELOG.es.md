@@ -2,6 +2,13 @@
 
 [English](CHANGELOG.md) · **Español**
 
+## 0.8.5
+
+- Nueva banda **UHF**, de 400 a 470 MHz en NFM, con pasos de 12,5 kHz. Es menos sensible que las otras bandas, y pueden colarse señales fuertes de alrededor de 120 y 160 MHz.
+- La banda marina (**MAR**) arranca en el canal 16, 156,800 MHz, y la perilla avanza de a un canal, en pasos de 25 kHz.
+- En 2 metros, marina y UHF la frecuencia se muestra con tres decimales: 156,825 aparecía como 156.82.
+- Al actualizar se conservan los ajustes, las memorias y los cambios en las bandas. Al volver a una versión anterior se borran los cambios en las bandas y las últimas frecuencias.
+
 ## 0.8.4
 
 - Corrige la recepción de FM en 2 metros y marina: la señal llegaba pero la voz casi no se oía. Ahora se recibe como FM angosta y en pantalla dice **NFM**. Funciona en cualquier frecuencia de FM fuera de 64 a 108 MHz con el filtro en AUTO; al elegir otro filtro vuelve a la FM ancha.
