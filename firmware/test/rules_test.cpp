@@ -1,6 +1,7 @@
 // Reglas de la interfaz que ya fallaron una vez en la radio real: que no vuelvan a fallar.
 // uso: rules_test [carpeta]   guarda además una imagen .565 de cada pantalla
 #include "test_host.h"
+#include "../src/ui/common.h"
 
 static struct TestRadio : SimRadio { int32_t at = 0; void tune(int32_t hz, Mode m, int f) override { at = hz; SimRadio::tune(hz, m, f); }
   bool quiet = false, rds = false;
@@ -183,6 +184,10 @@ int main(int argc, char** argv) {
   check(BANDS[b].step != step, "se vuelve a cambiar");
   close(); tap(158, 20); tap(247, 20); tap(247, 20);
   check(BANDS[b].step == step, "Originales devuelve todas las bandas");
+
+  check(!strcmp(modeName(FM, 148000000, 0), "NFM") && !strcmp(modeName(FM, 156800000, 0), "NFM"), "2M and marine are shown as NFM");
+  check(!strcmp(modeName(FM, 95900000, 0), "FM") && !strcmp(modeName(FM, 148000000, 4), "FM") && !strcmp(modeName(FM, 137100000, 0), "FM"), "broadcast FM, a chosen filter and satellites stay in FM");
+  { char st[16]; stepText(st, sizeof st, 12500); check(!strcmp(st, "12.5 kHz"), "the 12.5 kHz step is shown in full"); }
 
   {   // idioma: al final, porque cambia el de todas las pantallas
     TestHost fresh; Ui a(radio, fresh); a.begin(t);

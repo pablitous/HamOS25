@@ -6,6 +6,11 @@ static constexpr int CLK_LO = 0, CLK_REF = 1;            // salidas del Si5351 e
 static constexpr int32_t FM_IF = 80000;                  // kHz: en VHF en FM, el chip escucha acá
 static constexpr int32_t BFO_MAX = 6000;                 // cuánto se corre en SSB sin volver a sintonizar el chip
 static constexpr int32_t LO_MAX = 220000000;
+// The chip expects the 75 kHz deviation of a broadcast station and a handheld uses 2.5 to 5: in FM its voice is almost silent, even at full volume.
+// It is received in AM, shifted to the edge of the 6 kHz filter, where changes in frequency become changes in amplitude.
+// H-RADIO does the same on this radio, at 8 kHz. 9 gave the clearest voice.
+static constexpr int32_t NFM_SHIFT = 9000;
+static constexpr uint8_t NFM_FILTER = 5;
 
 static bool needsMixer(Mode m, int32_t hz) { return m == FM ? hz < 64000000 || hz > 108000000 : hz > 30000000; }
 
@@ -196,6 +201,7 @@ void ChipRadio::work() {
   int32_t ask;
   uint32_t asks, askTunes;
   { L l(mx_); w = want_; ask = askHz_; asks = asks_; askTunes = askTunes_; }
+  if (narrowFm(w.mode, w.hz, w.filter)) { w.mode = AM; w.filter = NFM_FILTER; w.hz -= NFM_SHIFT; }   // AM from here on
 
   if (asks != served_ && w.tunes == have_.tunes) {       // un punto del barrido, en silencio
     served_ = asks;

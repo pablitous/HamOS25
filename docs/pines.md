@@ -68,9 +68,11 @@ This comes from the same reading of the program. It describes how it works; it i
 | Mixer is used | In AM and SSB above 30 MHz, and in FM outside 64 to 108 MHz |
 | Oscillator | Wanted frequency minus the intermediate frequency |
 | Intermediate frequency in AM and SSB | Between 12.3 and 30 MHz, wherever there is less noise |
-| Intermediate frequency in FM | Between 75 and 86 MHz |
+| Intermediate frequency in wide FM | Between 75 and 86 MHz |
 
-Narrow FM on 2 meters and marine is received with the chip in normal FM mode.
+Narrow FM on 2 meters and marine (shown as NFM) is received with the chip in AM mode, with the 6 kHz filter and tuned 8 kHz off the station. At the edge of the filter, changes in frequency become changes in amplitude, which the chip then demodulates. In normal FM mode the chip expects the 75 kHz deviation of a broadcast station, so a handheld, which uses 2.5 to 5 kHz, is almost silent. This was measured on the radio on December 29, 2026.
+
+HamOS 25 does the same at 9 kHz, which gave the clearest voice in that test. Other H-RADIO models have a second mixer for NFM; in this one that option is stored as disabled.
 
 The Bluetooth module (KCX) works on its own: no data line to the ESP32 is known, so HamOS 25 can only turn it on and choose the mode.
 

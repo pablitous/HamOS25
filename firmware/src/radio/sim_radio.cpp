@@ -25,7 +25,7 @@ float SimRadio::signal(int32_t hz, uint32_t now) {
 uint8_t SimRadio::level(uint32_t now) { s_ += (signal(hz_, now) * .85f - s_) * .25f; return s_ * 255; }
 
 void SimRadio::spectrum(uint32_t now, uint8_t* out, int n) {
-  float top = audioKHz(mode_), cut = mode_ == FM ? 15 : atof(FILTERS[mode_][filter_]), part = top / 5;
+  float top = audioKHz(mode_, hz_, filter_), cut = mode_ == FM ? top : atof(FILTERS[mode_][filter_]), part = top / 5;
   bool shut = s_ < sql_ / 60.f;
   float a[5];
   for (int i = 0; i < 5; i++) a[i] = .5f + .5f * sinf(now / 170.f + i * 2.1f);
@@ -69,7 +69,7 @@ void SimRadio::status(RadioStatus& s) {
   s.snr = s_ * 40;
   s.part = 32; s.fwMajor = '1'; s.fwMinor = '0'; s.compMajor = '6'; s.compMinor = '0'; s.rev = 'A';
   s.antCap = cfg_.antCap ? cfg_.antCap : 1;
-  bool fm = mode_ == FM;
+  bool fm = mode_ == FM && !narrowFm(mode_, hz_, filter_);
   s.mixer = fm ? hz_ < 64000000 || hz_ > 108000000 : hz_ > 30000000;
   s.chipHz = !s.mixer ? hz_ : fm ? 80000000 : 21400000;
   s.loHz = s.mixer ? abs(hz_ - s.chipHz) : 0;

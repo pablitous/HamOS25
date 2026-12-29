@@ -22,7 +22,7 @@ class ChipRadio : public Radio {
   void config(const RxConfig& c) override { L l(mx_); want_.cfg = c; want_.configs++; }
   void squelch(int db) override { L l(mx_); want_.sql = db; }
   uint8_t level(uint32_t) override { return level_; }
-  void spectrum(uint32_t, uint8_t* o, int n) override { audio_.spectrum(o, n, audioKHz(want_.mode)); }
+  void spectrum(uint32_t, uint8_t* o, int n) override { audio_.spectrum(o, n, audioKHz(want_.mode, want_.hz, want_.filter)); }
   void wave(uint32_t, int8_t* o, int n) override { audio_.wave(o, n); }
   void sweepAsk(int32_t hz, uint32_t) override { L l(mx_); askHz_ = hz; askTunes_ = want_.tunes; asks_++; sweepDone_ = false; }
   bool sweepReady(uint32_t, uint8_t& l) override { if (!sweepDone_) return false; l = sweepLevel_; return true; }

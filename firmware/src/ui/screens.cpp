@@ -141,7 +141,7 @@ void Ui::pick(int i) {
     case P_BAND: if (editBands_) { bed_ = n; return open(P_BED); } setBand(n); break;
     case P_MODE: if (!remoteMode(i)) return say(tr(T_BAD_MODE)); break;
     case P_STEP: v().step = STEPS[i]; break;
-    case P_FILTER: v().filter = i; apply(); break;
+    case P_FILTER: v().filter = i; v().mode == FM ? reset() : apply(); break;   // in FM it may switch between narrow and wide
     case P_DECS: dec_ = (Decode)(i + 1); memset(lines_, 0, sizeof lines_); return open(P_DEC);
     case P_FTS: { int m; ftTune(ftBands(m)[i]); pop_ = P_DEC; return; }
     case P_LANG: lang = (Lang)i; host_.set("lang", i); break;
@@ -904,7 +904,7 @@ int Ui::infoRow(int page, int row, char* l, int ln, char* o, int n) {
     case 4:
       switch (row) {
         case 0: name(T_L_FREQ); khz(v().hz); return 1;
-        case 1: name(T_L_BANDMODE); snprintf(o, n, "%s, %s, VFO %c", band().name, MODE_NAMES[v().mode], 'A' + ab_); return 1;
+        case 1: name(T_L_BANDMODE); snprintf(o, n, "%s, %s, VFO %c", band().name, modeName(v().mode, v().hz, v().filter), 'A' + ab_); return 1;
         case 2: name(T_FILTER); snprintf(o, n, "%s", FILTERS[v().mode][v().filter]); return 1;
         case 3: name(T_STEP); stepText(o, n, v().step); return 1;
         case 4: name(T_L_LEVEL); snprintf(o, n, "%d dBµV / %d dB", st_.rssi, st_.snr); return 1;

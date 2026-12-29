@@ -11,7 +11,7 @@
 #include "settings.h"
 
 #define APP_NAME "HamOS 25"
-#define APP_VERSION "0.8.3"
+#define APP_VERSION "0.8.4"
 #ifndef APP_URL
 #define APP_URL ""                       // dirección del proyecto en la pantalla de inicio: la pone GitHub al compilar
 #endif

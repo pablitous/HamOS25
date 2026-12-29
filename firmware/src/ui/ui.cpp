@@ -296,7 +296,7 @@ void Ui::sweepRange() {
 }
 
 void Ui::autoLevel() {
-  float kHz = audioKHz(v().mode), cut = v().mode == FM ? kHz : atof(FILTERS[v().mode][v().filter]);
+  float kHz = audioKHz(v().mode, v().hz, v().filter), cut = v().mode == FM ? kHz : atof(FILTERS[v().mode][v().filter]);
   int a = COLS * .3f / kHz, b = COLS * (cut < kHz ? cut : kHz) / kHz;
   if (b - a < 8) return;
   uint8_t s[COLS];
@@ -314,7 +314,7 @@ void Ui::shiftFall() {
   fallHz_ = v().hz;
   int side = v().mode == USB || v().mode == CW ? -1 : v().mode == LSB ? 1 : 0;
   if (!d || !side) return;
-  int32_t w = audioKHz(v().mode) * 1000;
+  int32_t w = audioKHz(v().mode, v().hz, v().filter) * 1000;
   if (labs(d) >= w) { memset(fall_, 0, sizeof fall_); fallRest_ = 0; }
   else {
     int32_t t = d * side * COLS + fallRest_;             // el resto se guarda: pasos chicos también terminan corriéndola
@@ -446,7 +446,7 @@ uint32_t Ui::key(const Region& g) {
   }
   switch (g.kind) {
     case K_FILL: break;
-    case K_MODE: h(v().mode); break;
+    case K_MODE: h(modeName(v().mode, v().hz, v().filter)); break;
     case K_FILTER: h(v().mode)(v().filter); break;
     case K_STEP: h(v().step); break;
     case K_AGC: h(cfg_[C_AGC]); break;
@@ -456,10 +456,10 @@ uint32_t Ui::key(const Region& g) {
     case K_FREQ: h(v().hz)(v().mode)(ab_)(v().band)(cfg_[C_DIGITS]); break;
     case K_SCALE: break;
     case K_METER: { int n = big_ ? 34 : 60; h(level_ * n / 255)((int)held_ * n / 255)(sql_); break; }
-    case K_TITLE: if (panel_ == NEEDLE) h(st_.rssi); h(sweeping_)(swept_ ? (now_ - sweptAt_) / 1000 : 9999)(v().mode)(label_)(scan_ != S_OFF); break;
+    case K_TITLE: if (panel_ == NEEDLE) h(st_.rssi); h(sweeping_)(swept_ ? (now_ - sweptAt_) / 1000 : 9999)(audioKHz(v().mode, v().hz, v().filter))(label_)(scan_ != S_OFF); break;
     case K_SPEC: pop_ == P_DEC || panel_ == AUDIO ? h(frame_) : h(si_)(center_)(v().hz)(sweeping_)(spanI_); break;
     case K_FALL: h(cfg_[C_PALETTE]); panel_ == AUDIO ? h(frame_) : h(bhead_)(center_)(v().hz)(spanI_)(swept_ || sweeping_)(swept_ ? sweepLo_ * 256 + sweepHi_ : 0); break;
-    case K_AXIS: h(v().mode)(spanI_)(v().hz != center_); break;
+    case K_AXIS: h(audioKHz(v().mode, v().hz, v().filter))(spanI_)(v().hz != center_); break;
     case K_WAVE: h(frame_); break;
     case K_SPLASH:
       if (g.i == 1) h(splashAt_ - now_ > (uint32_t)SPLASH_MS ? 0 : (splashAt_ - now_) / 40);
@@ -641,7 +641,7 @@ void Ui::drawAxis(const Rect& r) {
   char s[24];
   int y = r.y + 10;
   if (panel_ == AUDIO || pop_ == P_DEC) {
-    int m = audioKHz(v().mode), n = m == 15 ? 5 : m;
+    int m = audioKHz(v().mode, v().hz, v().filter), n = m == 15 ? 5 : m;
     for (int i = 0; i <= n; i++) {
       snprintf(s, sizeof s, i == n ? "%d kHz" : "%d", m / n * i);
       cv.text(R14, s, r.x + 10 + (r.w - 20) * i / n, y, SOFT, !i ? LEFT : i == n ? RIGHT : CENTER);
@@ -676,7 +676,7 @@ void Ui::draw(const Region& g) {
     case K_FILL:
       if ((pop_ == P_MEM || pop_ == P_NET) && !count()) cv.text(R19, tr(pop_ == P_MEM ? T_MEM_EMPTY : T_LOOKING), 240, 150, DIM, CENTER, 460);
       break;
-    case K_MODE: button(r, MODE_NAMES[v().mode], nullptr, true, false, false, &B22); break;
+    case K_MODE: button(r, modeName(v().mode, v().hz, v().filter), nullptr, true, false, false, &B22); break;
     case K_FILTER: button(r, tr(T_FILTER), FILTERS[v().mode][v().filter], false, false, false); break;
     case K_STEP: stepText(s, sizeof s, v().step); button(r, tr(T_STEP), s, false, false, false); break;
     case K_AGC: button(r, "AGC", big_ ? nullptr : tr(cfg_[C_AGC] ? T_ON : T_OFF), cfg_[C_AGC], !cfg_[C_AGC], false, &B15); break;
@@ -728,7 +728,7 @@ void Ui::draw(const Region& g) {
       cv.text(B15, s, 10, r.y + 12, WHITE);
       if (panel_ == NEEDLE) snprintf(s, sizeof s, "%d dBµV", st_.rssi);
       else if (panel_ == SCOPE) snprintf(s, sizeof s, "%s", tr(T_PER_DIV));
-      else if (panel_ == AUDIO) snprintf(s, sizeof s, tr(T_SPAN_AUDIO), audioKHz(v().mode));
+      else if (panel_ == AUDIO) snprintf(s, sizeof s, tr(T_SPAN_AUDIO), audioKHz(v().mode, v().hz, v().filter));
       else if (sweeping_) snprintf(s, sizeof s, "%s", tr(T_SWEEPING));
       else if (swept_) snprintf(s, sizeof s, tr(T_AGO), (int)((now_ - sweptAt_) / 1000));
       else snprintf(s, sizeof s, "%s", tr(T_NOT_SWEPT));

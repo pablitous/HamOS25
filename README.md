@@ -83,7 +83,7 @@ At startup, the radio looks for a DS3231, DS1307 or PCF8563 on the I2C bus (SDA 
 | Keeping settings across versions | Emulator, from 0.3.1 to 0.4 | Yes |
 | Internet time | Compiled only | Yes |
 | Connecting to a Wi-Fi network | Compiled only | Yes |
-| Si4732 and mixer control | Simulated chip | Receives on 40 and 20 meters. The mixer, **no** |
+| Si4732 and mixer control | Simulated chip | Receives on 40 and 20 meters. The mixer, only on 2 meters (NFM), with a nearby handheld |
 | CW, RTTY and Feld Hell decoders | Generated signals | CW and RTTY yes, in 0.8.1. Hell, yes |
 | FT8 | 69 real recordings from ft8_lib: 991 messages, against 1048 for that library. They were also used to test decoding without knowing the time | Yes, in 0.8.1 |
 | JT65 | One real HF recording from WSJT-X: 8 messages. Generated signals: 60 of 60 at −20 dB, 48 of 60 at −21 dB and no false messages in 200 minutes of noise. Callsigns with a prefix or suffix (`KP4/K1ABC`) are **unchecked** | **No** |

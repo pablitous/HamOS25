@@ -10,6 +10,9 @@ bool modeFits(Mode m, int32_t hz) {   // de 64 a 108 MHz el chip recibe directo 
   bool fmRange = hz >= 64000000 && hz <= 108000000;
   return m == FM ? hz > 30000000 : !fmRange;
 }
+bool narrowFm(Mode m, int32_t hz, int filter) {
+  return m == FM && !filter && (hz < 64000000 || hz > 108000000) && hz / 1000000 != 137;   // satellites at 137 MHz are wider
+}
 
 #define K *1000
 static const Band ORIGINAL[BAND_COUNT] = {

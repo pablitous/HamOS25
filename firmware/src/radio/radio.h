@@ -9,7 +9,10 @@ extern const char* const FILTERS[MODE_COUNT][6];   // nullptr al terminar la lis
 inline bool isSsb(Mode m) { return m >= LSB; }
 int filterCount(Mode m);
 inline int defaultFilter(Mode m) { return m == FM ? 0 : m == AM ? 4 : m == CW ? 0 : m >= SYNC_L ? 5 : 3; }
-inline int audioKHz(Mode m) { return m == FM ? 15 : m == AM ? 6 : 4; }
+// Narrow FM (NFM): handheld and marine voice. It is FM outside 64 to 108 MHz with the filter on AUTO; any other filter keeps wide FM.
+bool narrowFm(Mode m, int32_t hz, int filter);
+inline const char* modeName(Mode m, int32_t hz, int filter) { return narrowFm(m, hz, filter) ? "NFM" : MODE_NAMES[m]; }
+inline int audioKHz(Mode m, int32_t hz, int filter) { return narrowFm(m, hz, filter) ? 6 : m == FM ? 15 : m == AM ? 6 : 4; }
 bool modeFits(Mode m, int32_t hz);                 // si la radio puede recibir ese modo en esa frecuencia
 
 struct Band { const char* name; Mode mode; int32_t min, max, step; bool mixer; };   // Hz

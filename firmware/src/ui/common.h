@@ -33,7 +33,7 @@ struct Hash {
 };
 
 inline int clampi(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
-inline void stepText(char* o, size_t n, int32_t hz) { hz < 1000 ? snprintf(o, n, "%d Hz", (int)hz) : snprintf(o, n, "%d kHz", (int)(hz / 1000)); }
+inline void stepText(char* o, size_t n, int32_t hz) { hz < 1000 ? snprintf(o, n, "%d Hz", (int)hz) : hz % 1000 ? snprintf(o, n, "%d.%d kHz", (int)(hz / 1000), (int)(hz / 100 % 10)) : snprintf(o, n, "%d kHz", (int)(hz / 1000)); }
 
 
 inline void listGrid(int n, int& cols, int& rows, int& h) {

@@ -2,6 +2,12 @@
 
 **English** · [Español](CHANGELOG.es.md)
 
+## 0.8.4
+
+- Fixes FM reception on 2 meters and marine: the signal came in but the voice was almost silent. It is now received as narrow FM and the screen shows **NFM**. It works on any FM frequency outside 64 to 108 MHz with the filter on AUTO; choosing another filter goes back to wide FM.
+- In NFM the S meter reads lower than before, because it measures to one side of the signal.
+- The tuning step shows its decimals: 12.5 kHz used to appear as 12.
+
 ## 0.8.3
 
 - English is now the main language. A new radio, or one whose settings are erased, starts in English. When updating, each radio stays in the language it had. Change it in **Menu > Language**.

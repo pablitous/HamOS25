@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.md) · **Español**
 
+## 0.8.4
+
+- Corrige la recepción de FM en 2 metros y marina: la señal llegaba pero la voz casi no se oía. Ahora se recibe como FM angosta y en pantalla dice **NFM**. Funciona en cualquier frecuencia de FM fuera de 64 a 108 MHz con el filtro en AUTO; al elegir otro filtro vuelve a la FM ancha.
+- En NFM el medidor S marca menos que antes, porque mide al costado de la señal.
+- El paso de sintonía muestra los decimales: 12,5 kHz aparecía como 12.
+
 ## 0.8.3
 
 - El inglés pasa a ser el idioma principal. Una radio nueva, o una a la que se le borran los ajustes, arranca en inglés. Al actualizar, cada radio sigue en el idioma que tenía. Se cambia en **Menú > Idioma**.

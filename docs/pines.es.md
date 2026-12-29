@@ -68,9 +68,11 @@ Sale de la misma lectura del programa. Son datos de funcionamiento, no código.
 | Se usa el mezclador | En AM y SSB por encima de 30 MHz, y en FM fuera de 64 a 108 MHz |
 | Oscilador | Frecuencia deseada menos la frecuencia intermedia |
 | Frecuencia intermedia en AM y SSB | Entre 12,3 y 30 MHz, donde haya menos ruido |
-| Frecuencia intermedia en FM | Entre 75 y 86 MHz |
+| Frecuencia intermedia en FM ancha | Entre 75 y 86 MHz |
 
-La FM angosta de 2 metros y marina se recibe con el chip en modo FM común.
+La FM angosta de 2 metros y marina (en pantalla, NFM) se recibe con el chip en modo AM, con el filtro de 6 kHz y sintonizado 8 kHz al costado de la estación. En el borde del filtro, los cambios de frecuencia pasan a ser cambios de amplitud, y eso es lo que el chip demodula. En modo FM común el chip espera los 75 kHz de desvío de una emisora, así que un handy, que usa entre 2,5 y 5 kHz, queda casi mudo. Se midió en la radio el 29 de diciembre de 2026.
+
+HamOS 25 hace lo mismo a 9 kHz, que fue donde mejor se entendió la voz en esa prueba. Otros modelos con H-RADIO tienen un segundo mezclador para NFM; en este, esa opción está guardada como desactivada.
 
 El módulo Bluetooth (KCX) trabaja por su cuenta: no se conoce ningún cable de datos con el ESP32, así que HamOS 25 solo puede encenderlo y elegir el modo.
 
