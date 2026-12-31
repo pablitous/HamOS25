@@ -1,4 +1,4 @@
-import { L, lang, setLang, translatePage } from "./i18n.js";
+import { L, lang, locale, setLang, translatePage } from "./i18n.js";
 import { Radio, Cancelled, UserError, partitions, appInfo, backupName, checkBackup, checkFirmware, keepSettings, KEEP_SIZE, sha256hex } from "./core.js";
 import { takeShot, ShotError } from "./shot.js";
 import { LiveLink } from "./live.js";
@@ -12,7 +12,7 @@ let wake = null;
 const lines = [];
 
 function log(s, cls = "") {
-  const text = String(s).trimEnd(), time = new Date().toLocaleTimeString(L("en-GB", "es-AR"), { hour12: false }), box = $("log");
+  const text = String(s).trimEnd(), time = new Date().toLocaleTimeString(locale.timeLocale, { hour12: false }), box = $("log");
   if (!text) return;
   lines.push(`${time}  ${text}`);
   if (lines.length > 3000) lines.shift();
@@ -22,8 +22,8 @@ function log(s, cls = "") {
   if (box.childElementCount > 500) box.firstChild.remove();
   if (end) box.scrollTop = box.scrollHeight;           // si subiste a leer algo, no te lo mueve
 }
-const num = (n, d) => n.toLocaleString(L("en-US", "es-AR"), { maximumFractionDigits: d });
-const pc = (n) => L(`${n}%`, `${n} %`);
+const num = (n, d) => n.toLocaleString(locale.numberLocale, { maximumFractionDigits: d });
+const pc = (n) => locale.percent(n);
 const mb = (n) => (n >= 1048576 ? `${num(n / 1048576, 2)} MB` : `${num(n / 1024, n < 10240 ? 1 : 0)} KB`);
 
 // ---- el frente de la radio: estado, cascada y aguja ----
@@ -61,7 +61,10 @@ const say = (text, small) => { $("status").textContent = text; if (small) $("sta
 function status(text, frac, cls) { say(text); $("pct").textContent = ""; dial(frac ?? 0); log(text, cls ?? "step"); }
 const go = (id) => (id ? $(id).scrollIntoView({ block: "start" }) : scrollTo({ top: 0 }));
 
-const STAGES = { backup: L(["Copy", "Verify", "Save"], ["Copiar", "Verificar", "Guardar"]), write: L(["Write", "Verify", "Done"], ["Escribir", "Verificar", "Listo"]) };
+const STAGES = {
+  backup: [L("Copy", "Copiar"), L("Verify", "Verificar"), L("Save", "Guardar")],
+  write: [L("Write", "Escribir"), L("Verify", "Verificar"), L("Done", "Listo")],
+};
 function progress(kind) {
   let t0 = 0, first = 0, shown = 0, tenth = 0, checking = false;
   const read = kind === "backup";
@@ -77,16 +80,22 @@ function progress(kind) {
       say(L("Verifying against the radio", "Verificando contra la radio"), L("This can take a few seconds", "Puede tardar unos segundos")); $("pct").textContent = ""; return dial(1);
     }
     if (checking) { checking = false; stages(STAGES[kind], 0); fall.mode = "wait"; }
-    if (Math.floor(f * 10) > tenth) { tenth = Math.floor(f * 10); log(`${read ? L("Copied", "Copiado") : L("Written", "Escrito")} ${pc(tenth * 10)}: ${mb(done)} ${L("of", "de")} ${mb(total)}`); }
+    if (Math.floor(f * 10) > tenth) {
+      tenth = Math.floor(f * 10);
+      log(L("{action} {percent}: {done} of {total}", "{action} {percent}: {done} de {total}", {
+        action: read ? L("Copied", "Copiado") : L("Written", "Escrito"),
+        percent: pc(tenth * 10), done: mb(done), total: mb(total),
+      }));
+    }
     if (now - shown < 100 && done < total) return;
     shown = now;
     let left = "";
     if (now - t0 > 4000 && done > first) {
       const rate = (done - first) / ((now - t0) / 1000), s = (total - done) / rate;
       const eta = s > 90 ? `${Math.round(s / 60)} min` : `${Math.max(1, Math.round(s))} s`;
-      left = L(`${mb(rate)} per second, about ${eta} left`, `${mb(rate)} por segundo, faltan unos ${eta}`);
+      left = L("{rate} per second, about {eta} left", "{rate} por segundo, faltan unos {eta}", { rate: mb(rate), eta });
     }
-    say(read ? L("Copying the memory", "Copiando la memoria") : L("Writing, do not unplug the radio", "Escribiendo, no desenchufes la radio"), left || `${mb(done)} ${L("of", "de")} ${mb(total)}`);
+    say(read ? L("Copying the memory", "Copiando la memoria") : L("Writing, do not unplug the radio", "Escribiendo, no desenchufes la radio"), left || L("{done} of {total}", "{done} de {total}", { done: mb(done), total: mb(total) }));
     $("pct").textContent = pc(Math.floor(f * 100));
     dial(f);
   };
@@ -101,7 +110,7 @@ function explain(e) {
   if (/Failed to open serial port|already open/i.test(m)) return L("Could not open the port. Close any other programs using it (Arduino, PlatformIO, serial monitors) and try again.", "No pude abrir el puerto. Cerrá otros programas que lo usen (Arduino, PlatformIO, monitores serie) y probá de nuevo.");
   if (S.radio?.lost || /device has been lost|disconnected/i.test(m)) return L("The USB connection was lost. Plug the radio in again and reconnect.", "Se perdió la conexión USB. Volvé a enchufar la radio y conectala otra vez.");
   if (/Failed to connect|Wrong boot mode|No serial data|stream stopped|sync/i.test(m)) return L("The radio did not respond. Check that it is on, try another cable or USB port, and see the help under “Not listed or won't connect”.", "La radio no respondió. Fijate que esté prendida, probá otro cable o puerto USB y mirá la ayuda de “No aparece o no conecta”.");
-  return L(`Something failed: ${m}. The details are in the technical log.`, `Algo falló: ${m}. El detalle está en el registro técnico.`);
+  return L("Something failed: {message}. The details are in the technical log.", "Algo falló: {message}. El detalle está en el registro técnico.", { message: m });
 }
 
 function dlist(box, rows) { box.replaceChildren(...rows.filter((r) => r[1]).flatMap(([k, v]) => [el("dt", k), el("dd", v)])); }
@@ -154,7 +163,7 @@ async function run(name, fn) {
     else if (e?.name === "NotFoundError") { face(); status(L("No port selected", "No elegiste ningún puerto"), 0, "warn"); }
     else {
       log("ERROR " + (e?.stack ?? e));
-      showError(explain(e) + (name === "write" ? L(" The write is incomplete: the radio may not start until you finish it. Reconnect and repeat the operation; your backup can be used to recover it.", " La escritura quedó incompleta: la radio puede no arrancar hasta que la completes. Volvé a conectar y repetí la operación; tu backup sirve para recuperarla.") : ""));
+      showError(explain(e) + (name === "write" ? " " + L("The write is incomplete: the radio may not start until you finish it. Reconnect and repeat the operation; your backup can be used to recover it.", "La escritura quedó incompleta: la radio puede no arrancar hasta que la completes. Volvé a conectar y repetí la operación; tu backup sirve para recuperarla.") : ""));
       status(name === "open" ? L("File rejected", "Archivo rechazado") : L("Interrupted", "Se interrumpió"), 0, "bad"); face("bad");
       if (name === "connect" || S.radio?.lost || !S.radio?.port.readable) { await S.radio?.closePort(); S.radio = null; }
     }
@@ -172,12 +181,12 @@ function connect() {
     await radio.connect();
     const i = await radio.identify();
     if (S.backup && S.backup.mac !== i.mac) S.backup = null;
-    dlist($("info"), [["Chip", i.chip], [L("Memory", "Memoria"), mb(i.size)], [L("Identifier", "Identificador"), i.mac]]);
+    dlist($("info"), [[L("Chip", "Chip"), i.chip], [L("Memory", "Memoria"), mb(i.size)], [L("Identifier", "Identificador"), i.mac]]);
     if (!i.protectionKnown) note($("prot"), "warn", L("Could not read the chip's protections. You can make the backup, but writing stays blocked.", "No pude leer las protecciones del chip. Podés hacer el backup, pero la escritura queda bloqueada."));
     else if (i.encrypted) note($("prot"), "warn", L("The memory is encrypted. You can make the backup, but it would only work on this same radio, and writing stays blocked.", "La memoria está cifrada. El backup se puede hacer, pero solo serviría en esta misma radio, y la escritura queda bloqueada."));
     else if (i.secureBoot) note($("prot"), "warn", L("The chip only starts firmware signed by the manufacturer. You can make the backup, but writing stays blocked.", "El chip solo arranca firmware firmado por el fabricante. El backup se puede hacer, pero la escritura queda bloqueada."));
     else note($("prot"), "ok", L("No encryption or secure boot: it can be copied and restored.", "Sin cifrado ni arranque seguro: se puede copiar y restaurar."));
-    log(L(`${i.chip}, ${mb(i.size)} of memory`, `${i.chip}, memoria de ${mb(i.size)}`));
+    log(L("{chip}, {size} of memory", "{chip}, memoria de {size}", { chip: i.chip, size: mb(i.size) }));
     S.written = false;
     status(L("Radio connected", "Radio conectada"), 0, "good");
     return S.backup ? "s3" : "s2";
@@ -190,12 +199,12 @@ function setBackup(data, name, sha, certified, msgCls, ...msg) {
   note($("bkmsg"), msgCls, ...msg);
   const parts = i.encrypted ? [] : partitions(data);
   const apps = parts.filter((p) => p.type === 0).map((p) => [p, appInfo(data, p.offset)]).filter(([, a]) => a);
-  dlist($("bkinfo"), [[L("File", "Archivo"), name], ["SHA‑256", sha], ...apps.map(([p, a]) => [L(`Program in ${p.name}`, `Programa en ${p.name}`), [a.project, a.version, a.date, a.idf && "IDF " + a.idf].filter(Boolean).join(", ") || L("no version data", "sin datos de versión")])]);
-  const t = el("table"); const h = t.createTHead().insertRow(); L(["Name", "Type", "Start", "Size"], ["Nombre", "Tipo", "Inicio", "Tamaño"]).forEach((x) => h.append(el("th", x)));
+  dlist($("bkinfo"), [[L("File", "Archivo"), name], ["SHA‑256", sha], ...apps.map(([p, a]) => [L("Program in {name}", "Programa en {name}", { name: p.name }), [a.project, a.version, a.date, a.idf && "IDF " + a.idf].filter(Boolean).join(", ") || L("no version data", "sin datos de versión")])]);
+  const t = el("table"); const h = t.createTHead().insertRow(); [L("Name", "Nombre"), L("Type", "Tipo"), L("Start", "Inicio"), L("Size", "Tamaño")].forEach((x) => h.append(el("th", x)));
   const body = t.createTBody();
   for (const p of parts) { const r = body.insertRow(); [p.name, p.type === 0 ? L("program", "programa") : p.type === 1 ? L("data", "datos") : String(p.type), "0x" + p.offset.toString(16), mb(p.size)].forEach((x) => r.append(el("td", x))); }
   $("parts").replaceChildren(parts.length ? t : el("p", L("The partition table cannot be read.", "No se puede leer la tabla de particiones."), "soft"));
-  for (const p of parts) log(L(`partition ${p.name} type=${p.type}/${p.subtype} start=0x${p.offset.toString(16)} size=0x${p.size.toString(16)}`, `particion ${p.name} tipo=${p.type}/${p.subtype} inicio=0x${p.offset.toString(16)} tam=0x${p.size.toString(16)}`));
+  for (const p of parts) log(L("partition {name} type={type}/{subtype} start=0x{offset} size=0x{size}", "particion {name} tipo={type}/{subtype} inicio=0x{offset} tam=0x{size}", { name: p.name, type: p.type, subtype: p.subtype, offset: p.offset.toString(16), size: p.size.toString(16) }));
 }
 
 function save() {
@@ -255,7 +264,7 @@ async function write(data, done) {
 
 async function restore() {
   const b = S.backup, warn = b.certified ? [] : [L("Warning: could not check that this file belongs to this radio. You could lose the H-RADIO activation.", "Atención: no pude comprobar que este archivo sea de esta radio. Podrías perder la activación de H-RADIO.")];
-  if (!(await ask(L("Restore the backup?", "¿Restaurar el backup?"), [...warn, L(`The memory will be the same as in ${b.name}. Anything you changed afterwards will be lost.`, `La memoria va a quedar igual que en ${b.name}. Se pierde lo que hayas cambiado después.`), L("Do not unplug the radio until it finishes.", "No desenchufes la radio hasta que termine.")], L("Restore", "Restaurar")))) return;
+  if (!(await ask(L("Restore the backup?", "¿Restaurar el backup?"), [...warn, L("The memory will be the same as in {name}. Anything you changed afterwards will be lost.", "La memoria va a quedar igual que en {name}. Se pierde lo que hayas cambiado después.", { name: b.name }), L("Do not unplug the radio until it finishes.", "No desenchufes la radio hasta que termine.")], L("Restore", "Restaurar")))) return;
   return run("write", () => write(b.data, L("Backup restored and verified. Restart the radio to use it.", "Backup restaurado y verificado. Reiniciá la radio para usarla.")));
 }
 
@@ -269,8 +278,14 @@ async function findLatest() {
     const v = await r.json();
     if (!/^[\w.-]+\.bin$/.test(v.file) || !/^[0-9a-f]{64}$/.test(v.sha256)) return;
     last = v;
-    $("latest").textContent = L(`Install HamOS 25 ${v.version}`, `Cargar HamOS 25 ${v.version}`);
-    $("notes").textContent = L(v.notes, v.notes_es ?? v.notes);
+    $("latest").textContent = L("Install HamOS 25 {version}", "Cargar HamOS 25 {version}", { version: v.version });
+    $("notes").textContent = {
+      en: v.notes,
+      es: v.notes_es ?? v.notes,
+      fr: v.notes_fr ?? v.notes_en ?? v.notes,
+      "pt-BR": v.notes_pt ?? v.notes_br ?? v.notes_en ?? v.notes,
+      "zh-Hans": v.notes_zh ?? v.notes_zh_hans ?? v.notes_en ?? v.notes,
+    }[lang] ?? v.notes ?? "";
     $("latest").hidden = $("news").hidden = false;
   } catch { /* sin versión publicada: queda cargar un archivo */ }
 }
@@ -296,8 +311,8 @@ async function firmware(get) {
   });
   if (!f) return;
   const what = kept
-    ? [L(`${f.name} (${mb(f.data.length)}) will replace the version of HamOS 25 on the radio. Your settings, memories and Wi‑Fi networks are kept.`, `${f.name} (${mb(f.data.length)}) va a reemplazar a la versión de HamOS 25 que tiene la radio. Tus ajustes, memorias y redes Wi‑Fi se conservan.`)]
-    : [L(`${f.name} (${mb(f.data.length)}) will replace the radio's current program, along with its settings. If it is H-RADIO, its activation too.`, `${f.name} (${mb(f.data.length)}) va a reemplazar el programa actual de la radio, junto con sus ajustes. Si es H-RADIO, también su activación.`)];
+    ? [L("{name} ({size}) will replace the version of HamOS 25 on the radio. Your settings, memories and Wi‑Fi networks are kept.", "{name} ({size}) va a reemplazar a la versión de HamOS 25 que tiene la radio. Tus ajustes, memorias y redes Wi‑Fi se conservan.", { name: f.name, size: mb(f.data.length) })]
+    : [L("{name} ({size}) will replace the radio's current program, along with its settings. If it is H-RADIO, its activation too.", "{name} ({size}) va a reemplazar el programa actual de la radio, junto con sus ajustes. Si es H-RADIO, también su activación.", { name: f.name, size: mb(f.data.length) })];
   if (!(await ask(L("Install this firmware?", "¿Cargar este firmware?"), [...what, L("To go back to H-RADIO you will need the backup file. Make sure you have it saved.", "Para volver a H-RADIO vas a necesitar el archivo del backup. Confirmá que lo tenés guardado."), L("Do not unplug the radio until it finishes.", "No desenchufes la radio hasta que termine.")], L("Install the firmware", "Cargar el firmware")))) return;
   return run("write", () => write(kept ?? f.data, L("Firmware installed and verified. Restart the radio to try it.", "Firmware cargado y verificado. Reiniciá la radio para probarlo.")));
 }
@@ -397,8 +412,8 @@ function record() {
   c.onkeydown = (e) => { const k = { ArrowUp: "+", ArrowRight: "+", ArrowDown: "-", ArrowLeft: "-", Enter: "K" }[e.key]; if (k && S.live) { e.preventDefault(); send(k); } };
 }
 
-$("lang").textContent = L("Español", "English"); $("lang").lang = L("es", "en");
-$("lang").onclick = () => setLang(L("es", "en"));
+$("lang").value = lang;
+$("lang").onchange = () => setLang($("lang").value);
 $("live").onclick = live;
 $("rec").onclick = record;
 $("shot").onclick = shot;

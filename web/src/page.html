@@ -84,7 +84,13 @@ aside{position:fixed;inset:auto 0 0;height:170px;z-index:8;border-top:2px solid 
 </style>
 </head>
 <body><main>
-<button id="lang" class="alt" lang="es">Español</button>
+<select id="lang" class="alt" aria-label="Language" data-es-label="Idioma">
+  <option value="en" lang="en">English</option>
+  <option value="es" lang="es">Español</option>
+  <option value="fr" lang="fr">Français</option>
+  <option value="pt-BR" lang="pt-BR">Português (Brasil)</option>
+  <option value="zh-Hans" lang="zh-Hans">简体中文</option>
+</select>
 <h1 data-es="Backup y firmware para tu radio">Backup and firmware for your radio</h1>
 <p class="soft" data-es="Copiá la memoria completa antes de tocar nada. Todo pasa entre tu navegador y el cable USB: ningún archivo se sube a internet.">Copy the full memory before changing anything. Everything happens between your browser and the USB cable: no file is uploaded to the internet.</p>
 
@@ -112,7 +118,7 @@ aside{position:fixed;inset:auto 0 0;height:170px;z-index:8;border-top:2px solid 
       <li data-es="Si la lista sale vacía, puede faltar el driver del chip USB. En el Administrador de dispositivos de Windows, mirá qué nombre aparece al enchufarla (por ejemplo CH340 o CP210x).">If the list is empty, the driver for the USB chip may be missing. In Windows Device Manager, see which name appears when you plug the radio in (for example CH340 or CP210x).</li>
       <li data-es="Si el puerto aparece pero no responde, la radio puede necesitar que la pongas en modo de carga a mano, con un botón apretado al encender. En ese caso, copiá el registro técnico.">If the port is listed but does not respond, you may need to put the radio in download mode by hand, holding a button while turning it on. In that case, copy the technical log.</li>
     </ul></details>
-    <label class="soft"><span data-es="Velocidad">Speed</span> <select id="baud"><option value="921600" data-es="921600 (rápida)">921600 (fast)</option><option value="460800" selected>460800 (normal)</option><option value="115200" data-es="115200 (segura)">115200 (safe)</option></select></label>
+    <label class="soft"><span data-es="Velocidad">Speed</span> <select id="baud"><option value="921600" data-es="921600 (rápida)">921600 (fast)</option><option value="460800" selected data-es="460800 (normal)">460800 (normal)</option><option value="115200" data-es="115200 (segura)">115200 (safe)</option></select></label>
   </div>
   <div id="online" hidden>
     <dl id="info"></dl><div id="prot"></div>
@@ -121,7 +127,7 @@ aside{position:fixed;inset:auto 0 0;height:170px;z-index:8;border-top:2px solid 
 </section>
 
 <section id="s2" class="locked">
-  <h2><i>2</i>Backup</h2><p class="lock soft" data-es="Primero conectá la radio.">Connect the radio first.</p>
+  <h2><i>2</i><span data-es="Backup">Backup</span></h2><p class="lock soft" data-es="Primero conectá la radio.">Connect the radio first.</p>
   <p data-es="Lee toda la memoria sin modificarla y después la compara con la radio. No desenchufes el cable hasta que termine.">Reads the whole memory without changing it and then compares it with the radio. Do not unplug the cable until it finishes.</p>
   <div class="row"><button id="backup" data-es="Hacer el backup">Make the backup</button><button id="cancel" class="alt" hidden data-es="Pausar">Pause</button>
   <label class="file alt" id="openlabel"><span data-es="Abrir uno que ya tengo">Open one I already have</span><input type="file" id="open" accept=".bin"></label></div>
