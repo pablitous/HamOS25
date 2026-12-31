@@ -2,6 +2,6 @@
   "name": "hamos25-web",
   "private": true,
   "type": "module",
-  "scripts": { "build": "node src/build.mjs" },
+  "scripts": { "build": "node src/build.mjs", "test": "node --test test/*.test.mjs" },
   "devDependencies": { "esbuild": "^0.28.0", "esptool-js": "0.8.0" }
 }
